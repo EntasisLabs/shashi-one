@@ -14,14 +14,15 @@ id=$(find_release)
 case "${1:-}" in
   prepare)
     if [[ -z "$id" ]]; then
-      gh release create "$tag" --repo "$repo" --draft --prerelease --target "$GITHUB_SHA" \
-        --title "Shashi One V11 RC2 · Awaiting checks" --notes "Private staging. Verification pending."
-      id=$(find_release)
+      # Use the creation response directly. The list endpoint can lag behind.
+      id=$(gh api --method POST "$api" -f tag_name="$tag" -f target_commitish="$GITHUB_SHA" \
+        -F draft=true -F prerelease=true -f name="Shashi One V11 RC2 · Awaiting checks" \
+        -f body="Private staging. Verification pending." --jq .id)
     fi ;;
   verify) ;;
   *) echo "Unknown operation" >&2; exit 1 ;;
 esac
-[[ "$id" =~ ^[0-9]+$ ]]
+[[ "$id" =~ ^[0-9]+$ ]] || { echo "Expected one RC2 draft" >&2; exit 1; }
 draft_check() {
   gh api "$api/$id" | jq -e --arg sha "$GITHUB_SHA" --arg tag "$tag" \
     '.draft == true and .prerelease == true and .target_commitish == $sha and .tag_name == $tag' >/dev/null
@@ -32,7 +33,7 @@ if [[ "$1" == prepare ]];then exit 0;fi
 work=$(mktemp -d)
 trap 'rm -r -- "$work"' EXIT
 inventory() {
-  gh api "$api/$id/assets?per_page=100" | jq -er '.[] | select(.state=="uploaded") | [.name,.id,.size] | @tsv' | LC_ALL=C sort
+  gh api "$api/$id/assets?per_page=100" | jq -er 'if length==10 and all(.[]; .state=="uploaded") then .[] | [.name,.id,.size] | @tsv else error("Expected ten complete assets") end' | LC_ALL=C sort
 }
 inventory > "$work/before"
 { awk '{print $2}' release/SHA256SUMS; printf '%s\n' SHA256SUMS SHA256SUMS.cms; } | LC_ALL=C sort >"$work/expected"
