@@ -29,14 +29,17 @@ use std::{
     time::Instant,
 };
 
-const USAGE: &str = "Shashi One 9B · Native preview · direct answers
+const USAGE: &str = "Shashi One 9B · Public preview · local text
 
   shashi [--serial|--lookup|--engram] serve [--port 8787]                 Local chat and OpenAI-style API
-  shashi [--serial|--lookup|--engram] ask 'your question' [--max-tokens 128] [--json]
+  shashi [--serial|--lookup|--engram] ask 'your question' [--max-tokens 128] [--thinking N|--direct] [--json]
   shashi [--serial|--lookup|--engram] ask -                              Read a prompt from stdin
   shashi verify                             Check all 41 components
   shashi licenses                           Show model and runtime notices
 
+Chat and ask think for up to 704 tokens by default, reduced to fit.
+Use --direct for faster answers or --thinking N to set the budget.
+API requests use direct mode unless thinking_tokens is supplied.
 Speculation is on by default. --lookup also drafts from repeated text.
 --serial disables drafting. --engram uses request-local adaptive drafting.
 
@@ -183,12 +186,23 @@ fn run() -> Result<()> {
                     let mut q = args.next().ok_or("expected a question or -")?;
                     let mut limit = 128;
                     let mut output = false;
+                    let mut thinking = None;
                     while let Some(a) = args.next() {
                         match a.as_str() {
                             "--max-tokens" => {
                                 limit = args.next().ok_or("missing limit")?.parse::<usize>()?
                             }
                             "--json" => output = true,
+                            "--direct" | "--thinking" => {
+                                check(thinking.is_none(), "choose a single thinking mode")?;
+                                thinking = Some(if a == "--direct" {
+                                    0
+                                } else {
+                                    args.next()
+                                        .ok_or("missing thinking budget")?
+                                        .parse::<usize>()?
+                                });
+                            }
                             _ => return Err("unknown ask option".into()),
                         }
                     }
@@ -208,11 +222,11 @@ fn run() -> Result<()> {
                     model.serial = serial;
                     model.lookup = lookup;
                     model.engram = engram;
-                    let a = model.generate(&prompt, limit, || false)?;
+                    let a = model.generate(&prompt, limit, thinking, || false)?;
                     if output {
                         println!(
                             "{}",
-                            json!({"text":a.text,"ids":a.ids,"input_tokens":a.input,"prefill_s":a.prefill,"decode_s":a.decode,"decode_tps":a.rate(),"finish_reason":a.reason(),"backend":platform::backend(),"hip_calls":a.hip_calls,"accepted":a.accepted,"proposed":a.proposed,"serial":serial,"lookup":lookup,"engram":engram,"kv":a.kv.name(),"kv_bytes":a.kv_bytes,"kv_pack_s":a.kv_pack_s,"policy":a.stats.json()})
+                            json!({"thinking":a.thinking.json(),"text":a.text,"ids":a.ids,"input_tokens":a.input,"prefill_s":a.prefill,"decode_s":a.decode,"decode_tps":a.rate(),"finish_reason":a.reason(),"backend":platform::backend(),"hip_calls":a.hip_calls,"accepted":a.accepted,"proposed":a.proposed,"serial":serial,"lookup":lookup,"engram":engram,"kv":a.kv.name(),"kv_bytes":a.kv_bytes,"kv_pack_s":a.kv_pack_s,"policy":a.stats.json()})
                         );
                     } else {
                         println!("{}", a.text)

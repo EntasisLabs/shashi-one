@@ -1,8 +1,8 @@
-# Shashi One 9B · Native preview
+# Shashi One 9B · Public preview
 
 **Intelligence for the computer you already own.**
 
-Run V11 locally with one executable and one model file. The Rust engine includes a chat page, a terminal client and a small OpenAI-compatible API. Generation runs offline with no Python installation. This is a candidate for testing. Preview 4 remains the reference release.
+Run V11 locally with one executable and one model file. The Rust engine includes a chat page, a terminal client and a small OpenAI-style API. Generation runs offline with no Python installation. This preview supports local text chat. Check important answers.
 
 ## Try it
 
@@ -35,22 +35,29 @@ These are software limits. Formatting and the complete conversation count toward
 
 `--backend auto` selects Metal on macOS, CPU on Linux and CUDA on Windows. You can request `metal`, `cpu`, `rocm` or `cuda` explicitly on the corresponding platform. Different numerical kernels can produce different answers.
 
+## Choose how long to think
+
+Chat and the CLI default to **Think**. Shashi generates up to 704 private tokens and reads the expanded prompt again before answering. This can take a minute or longer. Only the final reply appears. Choose **Direct** for speed or **Deep** on Metal for up to 2,048 thinking tokens. Stop cancels the current request. New chat clears the thread.
+
+The reply limit is separate. The first pass uses space inside the formatted prompt limit for the second pass, including up to three separator tokens. Automatic mode reduces its budget to fit and switches to Direct if no space remains. An explicit budget that will not fit returns an error before generation. Use Direct near the full context limit. On Metal the ceiling is experimental and very long prompts can take tens of minutes.
+
 ## Ask from a terminal
 
 ```sh
-./shashi ask "What makes a good unit test?" --max-tokens 96 --json
+./shashi ask "Name a primary color." --direct
+./shashi ask "What makes a good unit test?" --thinking 256 --max-tokens 96 --json
 ./shashi --serial ask "Write a two-line poem about rain."
 ./shashi --engram ask - < question.txt
 ./shashi --model /path/to/shashi-one-v11.shashi verify
 ```
 
-The engine generates direct greedy text. It drafts tokens and verifies them by default. Choose at most one alternate policy before the command.
+Use --thinking N after the prompt to set a budget. Zero is equivalent to --direct. Both passes use greedy decoding. It drafts tokens and verifies them by default. Choose at most one alternate policy before the command.
 
 - `--serial` disables drafting. Use `--backend cpu --serial` as the reference for both Linux builds.
 - `--lookup` also drafts from repeated text.
 - `--engram` adapts drafts using feedback within a request. The model weights stay fixed. No learned state is saved between requests.
 
-With `--json`, the CLI returns the answer, token IDs, finish reason, timings and draft statistics. The server reports text and token counts. Reported decode speed excludes the first token. Use the server to avoid loading the model again for each request.
+With `--json`, the CLI returns the answer, final token IDs, finish reason, timings and draft statistics. The thinking object reports the budget, generated token count including speculative overshoot within that budget, whether the closing marker appeared and first-pass times. Other timings and draft statistics describe the answer pass. The server reports text and token counts. Reported decode speed excludes the first token. Use the server to avoid loading the model again for each request.
 
 ### Long documents on Metal
 
@@ -76,7 +83,9 @@ curl -sS http://127.0.0.1:8787/v1/chat/completions \
 
 - `GET /health` reports readiness, backend and token limits. `GET /v1/models` lists the model.
 - `POST /v1/chat/completions` accepts an optional system message followed by alternating user and assistant text ending in a user message. Include the full history. The sequence `<|` is reserved.
-- Set either `max_tokens` or `max_completion_tokens`. The default is 128. The chat page requests 256. Set `temperature` to zero and `stream` to false or omit them. The endpoint rejects unsupported options. Tool calls, images, streaming, sampling and thinking mode are outside this preview.
+- Set either `max_tokens` or `max_completion_tokens`. The default is 128. The chat page requests 256. Set `temperature` to zero and `stream` to false or omit them. The endpoint rejects unsupported options. Tool calls, images, streaming and sampling are outside this preview.
+- API calls default to Direct for compatibility. Add `"thinking_tokens":"auto"` for chat behavior, or an integer from zero through the platform output limit for a specific budget. The server validates available space. Set generous client timeouts for thinking.
+- The reply limit applies to the final answer. Usage counts the original formatted prompt once and includes private tokens in `completion_tokens`, with their count in `completion_tokens_details.reasoning_tokens`. No private token IDs or reasoning text are returned. Add the two times in `timings.thinking` to the final prefill and decode times for total generation time.
 - The server processes one generation at a time and can queue one more. Busy requests receive HTTP 503. The JSON body limit is 8 MiB. It binds to IPv4 loopback with no authentication and rejects cross-origin browser requests. Keep it on a trusted machine.
 
 ## Build and test

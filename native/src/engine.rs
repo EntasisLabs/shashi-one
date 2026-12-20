@@ -385,7 +385,92 @@ pub struct Engine {
     work: Work,
     tokenizer: Tokenizer,
 }
+const THINK_END: u32 = 248069;
+pub const DEFAULT_THINK: usize = 704;
+
+// Reserve the complete final answer before spending any tokens on thinking.
+// A forced close needs a newline, the closing marker and two newlines (one ID).
+fn allowance(input: usize, _limit: usize, requested: Option<usize>) -> Result<usize> {
+    #[cfg(windows)]
+    let ceiling = CAP + 1 - _limit;
+    #[cfg(target_os = "linux")]
+    let ceiling: usize = 4096;
+    #[cfg(target_os = "macos")]
+    let ceiling = crate::context::MAX_INPUT;
+    let available = ceiling
+        .saturating_sub(input + 3)
+        .min(crate::context::MAX_OUTPUT);
+    let budget = requested.unwrap_or(DEFAULT_THINK.min(available));
+    if budget > available {
+        return Err(format!("Up to {available} thinking tokens fit. Reduce the thinking budget, shorten the chat or use Direct.").into());
+    }
+    Ok(budget)
+}
+
+fn close_thinking(prompt: &mut Vec<u32>, work: &[u32]) -> bool {
+    let keep = work
+        .iter()
+        .position(|&x| x == THINK_END || stop_token(x))
+        .unwrap_or(work.len());
+    let closed = work.get(keep) == Some(&THINK_END);
+    prompt.extend_from_slice(&work[..keep]);
+    if !closed {
+        prompt.push(198);
+    }
+    prompt.extend_from_slice(&[THINK_END, 271]);
+    closed
+}
+
+#[test]
+fn thinking_limits_and_closure() {
+    assert_eq!(allowance(20, 128, None).unwrap(), 704);
+    assert!(allowance(20, 128, Some(usize::MAX)).is_err());
+    assert_eq!(allowance(20, 128, Some(0)).unwrap(), 0);
+    let edge = if cfg!(windows) {
+        897
+    } else if cfg!(target_os = "linux") {
+        4096
+    } else {
+        131072
+    };
+    assert_eq!(allowance(edge - 3, 128, None).unwrap(), 0);
+    assert_eq!(allowance(edge - 4, 128, None).unwrap(), 1);
+    assert!(allowance(edge - 4, 128, Some(2)).is_err());
+    for (work, closed) in [
+        (vec![42, THINK_END, 66], true),
+        (vec![42, 248046, 66], false),
+        (vec![42], false),
+    ] {
+        let mut prompt = vec![198];
+        assert_eq!(close_thinking(&mut prompt, &work), closed);
+        assert_eq!(
+            prompt,
+            if closed {
+                vec![198, 42, THINK_END, 271]
+            } else {
+                vec![198, 42, 198, THINK_END, 271]
+            }
+        );
+    }
+}
+
+#[derive(Default)]
+pub struct Thinking {
+    pub budget: usize,
+    pub tokens: usize,
+    pub closed: bool,
+    pub prefill: f64,
+    pub decode: f64,
+}
+impl Thinking {
+    pub fn json(&self) -> serde_json::Value {
+        serde_json::json!({"budget":self.budget,"tokens":self.tokens,"closed":self.closed,
+            "prefill_s":self.prefill,"decode_s":self.decode})
+    }
+}
+
 pub struct Answer {
+    pub thinking: Thinking,
     pub hip_calls: [u64; 2],
     pub kv: Mode,
     pub kv_pack_s: f64,
@@ -479,15 +564,51 @@ impl Engine {
         &mut self,
         formatted: &str,
         limit: usize,
+        requested: Option<usize>,
         cancelled: impl Fn() -> bool,
     ) -> Result<Answer> {
-        let enc = self.tokenizer.encode(formatted, false)?;
-        let plan = Plan::new(enc.len(), limit, self.kv)?;
-        let out = self.complete(enc.get_ids(), limit, &plan, cancelled);
+        let out = self.reply(formatted, limit, requested, cancelled);
         // Drop request-sized allocations even when an HTTP client disconnects.
         #[cfg(target_os = "macos")]
         self.reserve(1, 1, 1)?;
         out
+    }
+    fn reply(
+        &mut self,
+        formatted: &str,
+        limit: usize,
+        requested: Option<usize>,
+        cancelled: impl Fn() -> bool,
+    ) -> Result<Answer> {
+        let direct = self.tokenizer.encode(formatted, false)?;
+        let plan = Plan::new(direct.len(), limit, self.kv)?;
+        if requested != Some(0) {
+            let prefix = formatted
+                .strip_suffix("\n</think>\n\n")
+                .ok_or("invalid chat template")?;
+            let mut prompt = self.tokenizer.encode(prefix, false)?.get_ids().to_vec();
+            check(prompt.ends_with(&[248068, 198]), "invalid thinking prefix")?;
+            let budget = allowance(prompt.len(), limit, requested)?;
+            if budget > 0 {
+                let input = prompt.len();
+                let work_plan = Plan::new(input, budget, self.kv)?;
+                let work = self.complete(&prompt, budget, &work_plan, &cancelled, true)?;
+                let closed = close_thinking(&mut prompt, &work.ids);
+                check(!cancelled(), "cancelled")?;
+                let final_plan = Plan::new(prompt.len(), limit, self.kv)?;
+                let mut answer = self.complete(&prompt, limit, &final_plan, cancelled, false)?;
+                answer.input = input;
+                answer.thinking = Thinking {
+                    budget,
+                    tokens: work.ids.len(),
+                    closed,
+                    prefill: work.prefill,
+                    decode: work.decode,
+                };
+                return Ok(answer);
+            }
+        }
+        self.complete(direct.get_ids(), limit, &plan, cancelled, false)
     }
     #[cfg(target_os = "macos")]
     fn reserve(&mut self, input: usize, slots: usize, draft: usize) -> Result<()> {
@@ -508,6 +629,7 @@ impl Engine {
         limit: usize,
         plan: &Plan,
         cancelled: impl Fn() -> bool,
+        thinking: bool,
     ) -> Result<Answer> {
         let input = prompt.len();
         let hip_start = crate::platform::hip_calls();
@@ -554,7 +676,10 @@ impl Engine {
         } else {
             Vec::new()
         };
-        while ids.len() < limit && !stop_token(*ids.last().unwrap()) {
+        while ids.len() < limit
+            && !stop_token(*ids.last().unwrap())
+            && !(thinking && ids.last() == Some(&THINK_END))
+        {
             check(!cancelled(), "cancelled")?;
             let depth = if self.serial {
                 0
@@ -667,17 +792,24 @@ impl Engine {
             pending.clear();
             pending.extend_from_slice(&choices[..n]);
             ids.extend_from_slice(&pending);
+            if thinking && pending.contains(&THINK_END) {
+                break;
+            }
             if self.lookup {
                 history.extend_from_slice(&pending[..pending.len() - 1]);
             }
         }
         let stop = stop_token(*ids.last().unwrap());
         let decode = t.elapsed().as_secs_f64();
-        let text = self
-            .tokenizer
-            .decode(&ids[..ids.len() - usize::from(stop)], false)?;
+        let text = if thinking {
+            String::new()
+        } else {
+            self.tokenizer
+                .decode(&ids[..ids.len() - usize::from(stop)], false)?
+        };
         let hip = crate::platform::hip_calls();
         Ok(Answer {
+            thinking: Thinking::default(),
             hip_calls: [hip[0] - hip_start[0], hip[1] - hip_start[1]],
             kv: plan.mode,
             kv_bytes: plan.kv_bytes(),

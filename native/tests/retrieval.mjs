@@ -22,7 +22,7 @@ const task = fill
 const input = " sample log.".repeat(left) + "\nThe access code is BLUE-3951.\n"
   + " sample log.".repeat(n - left) + " cat".repeat(budget % 3) + "\n" + task;
 const result = spawnSync(executable, [
-  "--backend", "metal", "--kv", kv, "ask", "-", "--max-tokens", "8192", "--json"
+  "--backend", "metal", "--kv", kv, "ask", "-", "--direct", "--max-tokens", "8192", "--json"
 ], {input, encoding: "utf8", stdio: ["pipe", "pipe", "inherit"]});
 if (result.error) throw result.error;
 assert.equal(result.status, 0, result.signal ?? "Generation failed");

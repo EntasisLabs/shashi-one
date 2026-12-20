@@ -22,6 +22,7 @@ use tokio::sync::{mpsc, oneshot};
 struct Job {
     prompt: String,
     limit: usize,
+    thinking: Option<usize>,
     tx: oneshot::Sender<Result<Answer>>,
 }
 type Queue = mpsc::Sender<Job>;
@@ -32,7 +33,7 @@ fn fail(code: StatusCode, msg: &str) -> Response {
     )
         .into_response()
 }
-fn parse(v: &Value) -> Result<(String, usize)> {
+fn parse(v: &Value) -> Result<(String, usize, Option<usize>)> {
     let map = v.as_object().ok_or("expected JSON object")?;
     check(v["model"] == MODEL, "use model shashi-one-v11")?;
     check(
@@ -44,6 +45,7 @@ fn parse(v: &Value) -> Result<(String, usize)> {
                     | "max_tokens"
                     | "max_completion_tokens"
                     | "temperature"
+                    | "thinking_tokens"
                     | "stream"
             )
         }),
@@ -68,15 +70,30 @@ fn parse(v: &Value) -> Result<(String, usize)> {
         Some(n) => n.as_u64().ok_or("invalid token limit")? as usize,
     };
     check((1..=MAX_OUTPUT).contains(&limit), "invalid token limit")?;
-    Ok((format_chat(&v["messages"])?, limit))
+    let thinking = match map.get("thinking_tokens") {
+        None => Some(0),
+        Some(Value::String(s)) if s == "auto" => None,
+        Some(n) => Some(n.as_u64().filter(|v| *v <= MAX_OUTPUT as u64).ok_or(
+            "thinking_tokens must be auto or a nonnegative integer within the backend limit",
+        )? as usize),
+    };
+    Ok((format_chat(&v["messages"])?, limit, thinking))
 }
 async fn complete(State(queue): State<Queue>, Json(v): Json<Value>) -> Response {
-    let (prompt, limit) = match parse(&v) {
+    let (prompt, limit, thinking) = match parse(&v) {
         Ok(p) => p,
         Err(e) => return fail(StatusCode::BAD_REQUEST, &e.to_string()),
     };
     let (tx, rx) = oneshot::channel();
-    if queue.try_send(Job { prompt, limit, tx }).is_err() {
+    if queue
+        .try_send(Job {
+            prompt,
+            limit,
+            thinking,
+            tx,
+        })
+        .is_err()
+    {
         return fail(StatusCode::SERVICE_UNAVAILABLE, "Shashi is busy");
     }
     let a = match rx.await {
@@ -90,8 +107,9 @@ async fn complete(State(queue): State<Queue>, Json(v): Json<Value>) -> Response 
     Json(json!({
   "id":format!("chatcmpl-{}",now.as_nanos()),"object":"chat.completion","created":now.as_secs(),"model":MODEL,
   "choices":[{"index":0,"message":{"role":"assistant","content":a.text},"finish_reason":a.reason()}],
-  "usage":{"prompt_tokens":a.input,"completion_tokens":a.ids.len(),"total_tokens":a.input+a.ids.len()},
-  "timings":{"hip_calls":a.hip_calls,"backend":crate::platform::backend(),"prefill_s":a.prefill,"decode_s":a.decode,"decode_tps":a.rate(),"accepted":a.accepted,"proposed":a.proposed,"kv":a.kv.name(),"kv_bytes":a.kv_bytes,"kv_pack_s":a.kv_pack_s,"policy":a.stats.json()}
+  "usage":{"prompt_tokens":a.input,"completion_tokens":a.ids.len()+a.thinking.tokens,"total_tokens":a.input+a.ids.len()+a.thinking.tokens,
+      "completion_tokens_details":{"reasoning_tokens":a.thinking.tokens}},
+  "timings":{"thinking":a.thinking.json(),"hip_calls":a.hip_calls,"backend":crate::platform::backend(),"prefill_s":a.prefill,"decode_s":a.decode,"decode_tps":a.rate(),"accepted":a.accepted,"proposed":a.proposed,"kv":a.kv.name(),"kv_bytes":a.kv_bytes,"kv_pack_s":a.kv_pack_s,"policy":a.stats.json()}
  })).into_response()
 }
 async fn local(State(port): State<u16>, request: Request, next: Next) -> Response {
@@ -147,7 +165,8 @@ pub fn serve(
     });
     while let Some(job) = rx.blocking_recv() {
         if !job.tx.is_closed() {
-            let result = engine.generate(&job.prompt, job.limit, || job.tx.is_closed());
+            let result =
+                engine.generate(&job.prompt, job.limit, job.thinking, || job.tx.is_closed());
             let _ = job.tx.send(result);
         }
     }
@@ -158,6 +177,21 @@ fn request_rules() {
     let mut v =
         json!({"model":MODEL,"messages":[{"role":"user","content":"answer"}],"temperature":0});
     assert_eq!(parse(&v).unwrap().1, 128);
+    assert_eq!(parse(&v).unwrap().2, Some(0));
+    v["thinking_tokens"] = json!("auto");
+    assert_eq!(parse(&v).unwrap().2, None);
+    for bad in [
+        json!(true),
+        json!(-1),
+        json!(0.5),
+        json!(null),
+        json!(MAX_OUTPUT + 1),
+    ] {
+        v["thinking_tokens"] = bad;
+        assert!(parse(&v).is_err());
+    }
+    v["thinking_tokens"] = json!(704);
+    assert_eq!(parse(&v).unwrap().2, Some(704));
     v["stream"] = json!(true);
     assert!(parse(&v).is_err());
     v["stream"] = json!(false);

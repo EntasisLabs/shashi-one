@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shashi One · Intelligence for the computer you already own.</title>
+<meta name="description" content="Run a compressed Qwen3.5-9B text model on Apple Silicon, Linux CPU, Radeon or Windows CUDA. Explore the performance, tradeoffs and offline runtime.">
+<meta property="og:title" content="Shashi One · Intelligence for the computer you already own.">
+<meta property="og:description" content="Run a 9B text model offline on supported Macs, Linux PCs and Windows PCs. 2.98 GB on disk.">
+<link rel="icon" href="mark.svg">
+<style>
+:root{--paper:#f8f9f6;--ink:#101c3d;--blue:#224ee5;--line:#d4dae2;--muted:#475673;--mono:'SFMono-Regular',Menlo,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 'Helvetica Neue',Arial,sans-serif;-webkit-font-smoothing:antialiased}
+main,header,footer{width:min(1140px,88%);margin:auto}a{color:var(--blue);text-decoration-thickness:1px;text-underline-offset:4px}a:hover{text-decoration:underline}header,footer,nav,.line,.buttons,.samples{display:flex;align-items:center;gap:24px}header,footer,.line{justify-content:space-between}header{height:84px;border-bottom:1px solid var(--line)}.brand{font-weight:700;letter-spacing:-.9px;display:flex;gap:9px;align-items:center;font-size:21px}.brand img{width:30px}nav a,.brand,.action{text-decoration:none;color:inherit}nav a,button{font:500 15px 'Helvetica Neue',Arial,sans-serif}nav{gap:34px}nav a:last-child{color:var(--blue)}.hero{position:relative;display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:52px 0 44px;min-height:540px}.hero>div{position:relative;z-index:1}.bird{width:110%;margin-left:-7%;pointer-events:none}.tag,.small,dt,th{font:600 12px/1.5 var(--mono);letter-spacing:1.2px;text-transform:uppercase}.tag{color:var(--blue);display:flex;align-items:center;gap:10px}.tag:before{content:'';width:8px;height:8px;border-radius:100%;background:#ff6434}h1,h2,h3,p{margin:0}h1,h2,h3{line-height:1.04;letter-spacing:-.063em}h1{font-size:clamp(65px,7.6vw,104px);font-weight:600;margin:24px 0;white-space:nowrap}h2{font-size:clamp(40px,4.5vw,64px);font-weight:550}h3{font-size:26px;letter-spacing:-.04em}p{color:var(--muted)}.lead{font-size:clamp(25px,2.4vw,34px);color:var(--ink);letter-spacing:-.04em;line-height:1.22;max-width:510px}.lead b{color:var(--blue);font-weight:500}.sub{max-width:475px;margin-top:18px}.buttons{margin-top:32px;flex-wrap:wrap;gap:14px}.action{display:inline-flex;align-items:center;justify-content:center;gap:22px;background:var(--blue);color:white;font-size:16px;font-weight:500;padding:14px 22px;border-radius:9px}.action:hover{background:#173bb8;text-decoration:none}.light{background:transparent;border:1px solid #bac3d3;color:var(--ink)}.light:hover{background:#e5edff}.stats{display:grid;grid-template-columns:repeat(3,1fr);border-block:1px solid var(--line);margin:0;padding:36px 0}.stats div{padding:0 0 0 12%;border-left:1px solid var(--line)}.stats div:first-child{padding:0;border:0}dt,.small,th{color:var(--muted)}dd{font-size:clamp(33px,3.6vw,52px);line-height:1.2;font-weight:500;margin:8px 0 4px;letter-spacing:-.055em}dd span{font-size:.53em;letter-spacing:-.045em}.stats p,.note{font-size:15px}.panel{padding:90px 0;border-bottom:1px solid var(--line)}.panel h2{margin:16px 0 22px}.split{display:grid;grid-template-columns:5fr 6fr;gap:8%}.box{background:#eaf0f9;border-radius:16px;padding:30px}.box p{font-size:16px;color:var(--ink)}.box .small{margin:20px 0 6px}.box pre{min-height:90px;margin:10px 0 20px}.box .note{border-top:1px solid #cbd6e6;padding-top:18px;color:var(--muted)}.samples{gap:8px;flex-wrap:wrap;margin:26px 0 16px}button{cursor:pointer;color:var(--ink);background:none;border:1px solid #bdc7d7;border-radius:8px;padding:10px 15px}button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:white}button:hover{border-color:var(--blue)}a:focus-visible,button:focus-visible{outline:3px solid #ff7747;outline-offset:4px}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.55 var(--mono)}.measure{max-width:760px}.scroll{overflow-x:auto;margin:32px 0 20px}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;white-space:nowrap}th,td{padding:15px 14px;text-align:right;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}tbody tr:first-child{background:#e6edff;color:#123da7;font-weight:600}td:nth-child(3){width:29%}.bar{display:inline-block;width:calc(var(--width)*.65%);height:9px;background:#afbdd9;margin-right:12px;border-radius:2px}tr:first-child .bar{background:var(--blue)}.detail{display:grid;grid-template-columns:1fr 1fr;gap:40px;margin-top:32px}.detail p{font-size:16px;margin-top:12px}.terminal{border-radius:12px;background:#111e40;color:#f5f8ff;padding:24px;margin:24px 0}.terminal button{color:white;padding:7px 13px}.terminal span{color:#97cfff}.terminal pre{margin:20px 0 0}.resources{display:flex;flex-wrap:wrap;gap:10px 20px;margin-top:18px;font-size:15px}footer{padding:36px 0 54px;font-size:14px;color:var(--muted);flex-wrap:wrap}.setup p+p{margin-top:12px}.setup .note{margin-top:18px} [hidden]{display:none!important}
+@media(max-width:850px){.hero{grid-template-columns:1fr}.bird{grid-row:1;width:min(82%,390px);margin:-32px auto 5px}.hero h1{font-size:clamp(54px,11.8vw,92px);margin:16px 0}.sub,.lead{max-width:none}.split,.detail{grid-template-columns:1fr;gap:28px}.panel{padding:55px 0}nav a:not(:last-child){display:none}.stats{grid-template-columns:1fr;padding:8px 0}.stats div,.stats div:first-child{border:0;padding:18px 0}.stats div+div{border-top:1px solid var(--line)}header{height:68px}.box,.terminal{padding:20px}.buttons{gap:8px}.action{font-size:15px;padding:12px 15px;gap:10px}.bar{display:none}td,th{padding:10px 9px}.tag,.small,dt,th{font-size:11px}.scroll{font-size:15px}pre{font-size:13px}.brand{font-size:19px}.samples{margin:20px 0 0}}
+#replay tr:first-child{background:transparent;color:var(--ink);font-weight:400}
+#replay tr:first-child .bar,#replay .bar{background:var(--blue)}
+#replay td:nth-child(2){text-align:left}
+#devices th:nth-child(2){text-align:left}
+@media(max-width:650px){#devices .scroll{overflow:visible}#devices table,#replay{display:block}#devices thead{display:none}#replay tr{display:grid;grid-template-columns:1fr 1fr 1fr;border-top:1px solid var(--line);padding:18px 0;row-gap:5px}#replay td{padding:0;border:0;text-align:left;font-size:15px;width:auto}#replay td:nth-child(1),#replay td:nth-child(2){grid-column:1/-1}#replay td:first-child{font-size:20px;font-weight:600}#replay td:nth-child(2){margin-bottom:8px;color:var(--muted)}#replay .bar{display:none}#replay td:nth-child(n+3):before{display:block;font:11px var(--mono);color:var(--muted);margin-bottom:4px}#replay td:nth-child(3):before{content:'TOK/S'}#replay td:nth-child(4):before{content:'TOTAL'}#replay td:nth-child(5):before{content:'SCORE'}}
+.hero{grid-template-columns:54% 46%;padding:62px 0;min-height:0}
+.hero h1{font-size:clamp(40px,5.8vw,76px);line-height:1.015;letter-spacing:-.048em;margin:23px 0}
+.hero h1 span{color:var(--blue)}
+.bird{height:auto;margin-left:-4%;width:104%}
+.lead{font-size:clamp(18px,1.6vw,21px);line-height:1.48;letter-spacing:-.016em;max-width:525px;color:var(--muted)}
+.facts,.pair{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.facts>div,article{padding:clamp(21px,2.2vw,32px);border:1px solid var(--line);background:#fff;border-radius:18px}
+.facts h3{font:600 12px/1.5 var(--mono);letter-spacing:1.1px;text-transform:uppercase;color:var(--muted)}
+.facts p:last-child{font-size:15px;line-height:1.46}
+.metric,.pairscore strong{font-size:clamp(40px,4.2vw,56px);letter-spacing:-.045em;line-height:1.2;font-weight:600;color:var(--ink);margin:14px 0}
+.metric span,.pairscore strong span{font-size:.48em;letter-spacing:-.035em;font-weight:500}
+.facts>div:first-child,article:first-child{background:#ebf1ff;border-color:#d0dcfd}
+.facts>div:first-child .metric,article:first-child strong{color:var(--blue)}
+.pair{grid-template-columns:repeat(2,minmax(0,1fr));margin:30px 0 20px}
+article{display:flex;flex-direction:column}article h3{margin:22px 0 4px;font-size:clamp(24px,2.4vw,32px)}
+.pairscore{display:flex;align-items:baseline;gap:17px;flex-wrap:wrap;row-gap:0;border-bottom:1px solid #c8d1df;margin-bottom:23px;padding-bottom:8px}
+.pairscore>span{color:var(--muted)}
+article p{margin-bottom:14px;font-size:16px}
+article a{margin-top:auto;align-self:flex-start;padding-top:14px;font-weight:550}
+@media (max-width:1000px){.facts,.pair{gap:12px}.hero .action{padding:13px 15px;font-size:15px}.facts h3{letter-spacing:.5px}}
+@media (max-width:850px){.hero{grid-template-columns:1fr;padding:32px 0 34px}.bird{grid-row:1;width:min(56%,240px);margin:-15px auto 6px}.hero h1{font-size:clamp(30px,10.5vw,65px);margin:14px 0 18px}.facts,.pair{grid-template-columns:1fr}.lead{max-width:620px}.buttons{margin-top:23px}.facts>div{padding:21px}.metric{margin:5px 0 7px}.facts h3{letter-spacing:1px}}
+@media(max-width:480px){.buttons{gap:10px}.hero .action{padding:12px 11px;gap:9px;font-size:14px}header{gap:8px}.brand{font-size:18px}.brand img{width:24px}nav a{font-size:13px}.hero h1{font-size:10.6vw}.lead{font-size:17px}.panel h2{font-size:35px}.terminal{padding:16px}.terminal .line{gap:5px;flex-wrap:wrap}}
+
+
+@media(max-width:400px){.hero .tag{font-size:10px;letter-spacing:.6px}.hero .action{font-size:13px;gap:6px;padding:11px 9px}}
+.box,.split>div{min-width:0}.resources{flex-wrap:wrap}footer{gap:14px;flex-wrap:wrap}
+
+#studyGroups .line{font-size:16px;margin-top:18px;gap:5px}#studyGroups .line b{font:600 14px var(--mono);color:var(--blue)}
+#studyGroups>div:not(.line){margin-top:5px;height:7px;background:#e8edf5;border-radius:5px}
+#studyGroups span{display:block;height:100%;border-radius:5px;background:var(--blue)}
+#studyTime{font-weight:550;color:var(--ink)}
+@media(max-width:480px){#mode button{font-size:13px;padding:10px 8px}#mode{gap:5px}}
+#local dl{margin:22px 0}#local dd{margin:2px 0 15px;overflow-wrap:anywhere}#local dt{color:var(--muted)}.note code{overflow-wrap:anywhere}
+#platform{scroll-margin-top:100px}#commands{user-select:all;word-break:break-word}#install #requirements{max-width:820px;color:var(--ink)}
+#install .terminal .line{flex-wrap:wrap;gap:9px}#install .terminal button{white-space:nowrap}
+@media(max-width:480px){#install .terminal{padding:17px}#install .terminal button{font-size:13px}#install .terminal pre{font-size:13px}.hero .buttons{gap:9px}.hero .tag{letter-spacing:.5px}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="#top"><img src="mark.svg" alt="">Shashi One</a><nav><a href="#examples">Examples</a><a href="#devices">Benchmarks</a><a href="#install">Get Preview ↓</a></nav></header>
+<main id="top">
+<section class="hero"><div>
+<div class="tag">9B text model &nbsp; / &nbsp; V11 &nbsp; / &nbsp; Public preview</div>
+<h1>Intelligence for<br>the computer<br><span>you already own.</span></h1>
+<p class="lead">Shashi One isn't designed to win every benchmark. It's designed to deliver useful, responsive intelligence while leaving enough resources for everything else you do.</p>
+<div class="buttons"><a class="action" href="#install">Get Shashi One <span>↓</span></a><a class="action light" href="#platform">Check your hardware</a></div>
+</div><img class="bird" src="bird.svg" alt="Blue origami hummingbird." width="660"></section>
+<section class="facts" aria-label="Native RC2 direct answers on Apple M4">
+<div><h3>Model on disk</h3><p class="metric">2.98 <span>GB</span></p><p>Includes the tokenizer, predictor and V11 adapter. The installer adds the runtime.</p></div>
+<div><h3>Decode speed · Apple M4</h3><p class="metric">43.96 <span>tokens/s</span></p><p>RC2 Direct on 48 short prompts. Excludes loading and prompt processing.</p></div>
+<div><h3>Median reply · Apple M4</h3><p class="metric">0.92 <span>seconds</span></p><p>RC2 Direct after loading. Thinking takes longer, especially on complex tasks.</p></div>
+</section><section id="examples" class="panel split"><div><div class="tag">Recorded outputs</div><h2>Try a few examples</h2><p>These are actual replies from the earlier 80-prompt test, reproduced on the M4 with RC2, including a math mistake. Select a task to see the prompt, response and grade.</p>
+<div class="samples" id="tasks"><button aria-pressed="true">Python</button><button aria-pressed="false">Writing</button><button aria-pressed="false">Math</button></div></div>
+<div class="box" aria-live="polite"><div class="small" style="margin-top:0">Prompt</div><p id="prompt"></p><div class="small">Shashi One</div><pre id="reply"></pre><p class="note" id="grade"></p></div></section>
+<section class="panel" id="devices"><div class="tag">Native RC2 · Direct answers</div>
+<h2>One model, four backends</h2>
+<p class="measure">All four backends answered the same 13 questions correctly. Shashi One did best on factual recall. It struggled with multi-step reasoning and following several constraints at once.</p>
+<div class="scroll"><table><thead><tr><th>Backend</th><th>Tested hardware</th><th>Decode tok/s</th><th>Total time</th><th>Correct</th></tr></thead><tbody id="replay"><tr><td>Metal</td><td>Apple M4 · 16 GB</td><td><span class="bar" style="--width:67"></span>43.96</td><td>63.4 s</td><td>13/48</td></tr>
+<tr><td>CUDA</td><td>RTX 2060 · 6 GB</td><td><span class="bar" style="--width:100"></span>65.62</td><td>39.4 s</td><td>13/48</td></tr>
+<tr><td>CPU</td><td>Ryzen 5 7640HS</td><td><span class="bar" style="--width:21"></span>14.04</td><td>169.6 s</td><td>13/48</td></tr>
+<tr><td>ROCm hybrid</td><td>Radeon 760M + Ryzen CPU</td><td><span class="bar" style="--width:22"></span>14.76</td><td>164.9 s</td><td>13/48</td></tr></tbody></table></div>
+<p class="note">We ran 48 new English prompts once per backend, with thinking off and the same answer limits. Each backend scored 10/12 on knowledge, 1/12 on reasoning, 2/12 on code comprehension and debugging, and 0/12 on instruction following. Some otherwise correct answers failed the requested format. This small test covers prompts of 36–172 tokens. Total time includes prompt processing and excludes startup.</p></section>
+<section id="study" class="panel">
+<div class="tag">Thinking study · Apple M4</div>
+<h2>What changes with more time?</h2>
+<p class="measure">We gave the same 9B model time to think before answering the same 48 questions. We kept the final answer limits and grading rules fixed. These results come from a separate RC2 study. This preview brings the same two-pass method to chat. Choose Direct for speed, Think for up to 704 tokens, or Deep on Mac for up to 2,048.</p>
+<div class="samples" id="mode"><button aria-pressed="false">Direct</button><button aria-pressed="false">704 tokens</button><button aria-pressed="true">2,048 tokens</button></div>
+<div class="pair" aria-live="polite">
+<article><div class="small">Correct answers</div><div class="pairscore"><strong id="studyScore"></strong><span>out of 48</span></div><p id="studyNote"></p><p id="studyTime"></p></article>
+<article><div class="small">Correct per category · 12 each</div><div id="studyGroups"></div></article>
+</div>
+<p class="note">The token limits apply to the thinking stage. The model reads the extended prompt again to produce the final answer. Times cover prompt processing and decoding across both stages, excluding startup and transport. On the longest setting, 33 of 48 questions exhausted the thinking budget. This is a small English sample.</p>
+</section>
+<section id="install" class="panel setup"><div class="tag">Public preview · Local inference</div><h2>Run Shashi One</h2>
+<p class="measure">Choose your hardware, then copy one command to install and start local chat. Allow 5 GB of free space during setup. After the first download, you can disconnect from the internet.</p>
+<div class="samples" id="platform"><button aria-pressed="true">Apple Silicon</button><button aria-pressed="false">Linux CPU</button><button aria-pressed="false">Radeon · ROCm</button><button aria-pressed="false">Windows · CUDA</button></div>
+<p class="note" id="requirements"></p>
+<p class="note" id="where"></p>
+<div class="terminal"><div class="line"><span class="small" id="terminal">Terminal</span><button id="copy">Copy command</button></div><pre id="commands"></pre></div>
+<p class="note">When the terminal says it’s ready, open <a href="http://127.0.0.1:8787/">local chat</a>. Keep the terminal open. Press Ctrl+C to stop. You can use the same command to restart an existing installation.</p>
+<div class="resources"><a id="inspect" href="#">Review installer</a><a href="https://github.com/EntasisLabs/shashi-one/releases/tag/v0.1.0-preview.1">Manual downloads</a><a href="https://github.com/EntasisLabs/shashi-one/blob/v0.1.0-preview.1/native/README.md">Runtime guide</a></div>
+</section>
+<section class="panel split" id="local"><div><div class="tag">Local chat</div><h2>Take a moment<br>or go direct.</h2><p>Chat starts in Think mode. Shashi works through the question privately and shows only its final answer. Switch to Direct for quick replies. The full conversation counts toward the context limit.</p>
+<p class="note">On Mac, 128K is an experimental ceiling. Long prompts can take tens of minutes. Use Direct near the limit.</p></div>
+<div class="box"><div class="small" style="margin-top:0">Connect a local app</div>
+<p>Choose an OpenAI-style connection. Use these settings for a local text client.</p>
+<dl><dt>Base URL</dt><dd>http://127.0.0.1:8787/v1</dd><dt>Model</dt><dd>shashi-one-v11</dd><dt>Settings</dt><dd>Temperature 0 · Streaming off</dd></dl>
+<p class="note">The API uses Direct by default. Send <code>"thinking_tokens": "auto"</code> for Think mode. No API key is required. Keep the server on this computer. Tool calls and images are unsupported.</p></div></section>
+</main><footer><span>Shashi One 9B · V11 · Public preview</span><span><a href="MODEL-NOTICE">Qwen3.5-9B derivative</a> · <a href="MODEL-LICENSE">Apache 2.0 model</a> · <a href="LICENSE">MIT runtime</a></span></footer>
+<script src="release.js"></script></body></html>

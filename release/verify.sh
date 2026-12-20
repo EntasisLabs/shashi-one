@@ -14,6 +14,7 @@ pin=8232405dda184f83d17e2cd2ca264df076be1f0c0f6280b0856b65c2fe6b0571
 openssl cms -verify -binary -inform DER -content release/SHA256SUMS -in release/SHA256SUMS.cms \
   -nointern -certfile release/developer-id.pem -noverify -out /dev/null
 cmp release/install.sh "$assets/install.sh"
+cmp release/install.ps1 "$assets/install.ps1"
 cd "$assets"
 shasum -a 256 -c SHA256SUMS
 cat shashi-one-v11.shashi.part1 shashi-one-v11.shashi.part2 | shasum -a 256 | \
