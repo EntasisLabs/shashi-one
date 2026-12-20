@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shashi One · Local chat</title>
+<style>
+:root{--ink:#101c3d;--muted:#495c7b;--blue:#234cea;--line:#d7dfeb}*{box-sizing:border-box}
+body{margin:0;background:#f8f9f6;color:var(--ink);font:16px/1.5 "Helvetica Neue",Arial,sans-serif}
+main{max-width:1100px;margin:auto;height:100dvh;display:flex;flex-direction:column;padding:0 30px}
+header,.row,.brand,.status,.options{display:flex;align-items:center}
+header,.row{justify-content:space-between}
+header{border-bottom:1px solid var(--line);padding:19px 0;gap:10px}
+.brand{font-size:22px;letter-spacing:-1px;font-weight:650;gap:10px}.brand svg{width:31px}
+.status{font:600 12px/1.5 Menlo,monospace;color:var(--muted);gap:9px}
+.status:before{content:"";height:8px;width:8px;background:#169371;border-radius:50%}
+.options{gap:25px}button,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid #c8d3e3;background:white;border-radius:10px;padding:9px 14px;font-weight:500;font-size:14px}
+button:disabled{opacity:.55;cursor:default}button:hover:enabled{border-color:var(--blue);color:var(--blue)}
+#feed{flex:1;min-height:0;overflow:auto;scrollbar-width:thin;display:flex;flex-direction:column}
+#start{width:min(740px,100%);margin:auto;display:grid;grid-template-columns:1fr 36%;align-items:center;padding:27px 0;gap:12px}
+#start[hidden]{display:none}
+#start svg{width:100%}
+small{color:var(--blue);font:600 12px/1.4 Menlo,monospace;letter-spacing:1px;text-transform:uppercase}
+h1{margin:18px 0 12px;font-size:clamp(38px,5vw,58px);letter-spacing:-.056em;line-height:1.05}
+p{color:var(--muted);margin:0;max-width:395px}
+#messages,form{width:min(740px,100%);margin:0 auto}
+#messages{display:flex;flex-direction:column;gap:22px}
+article:first-child{margin-top:32px}article:last-child{margin-bottom:28px}
+article{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.62;align-self:flex-start}
+.user{padding:12px 18px;border-radius:18px 18px 4px 18px;background:#e5edff;align-self:flex-end;max-width:90%}
+.assistant:before{content:"Shashi One";display:block;font-weight:600;color:var(--blue);margin-bottom:6px}
+.error{color:#a32a14}
+form{padding:12px 0 20px}
+#box{border:1px solid #c7d1e1;background:#fff;box-shadow:0 5px 23px #172d550a;border-radius:20px;padding:16px 16px 12px}
+#box:focus-within{border-color:#6a8cf4}
+textarea{outline:none;resize:none;max-height:16vh;min-height:50px;padding:0 3px;width:100%;border:0;background:transparent}
+#go{background:var(--blue);color:white;border:0;padding:10px 20px}
+#go:enabled:hover{background:#1638bd;color:white}
+#meta,footer{font-size:13px;color:var(--muted)}
+footer{text-align:center;margin-top:10px}
+@media(max-width:600px){
+ main{padding:0 16px}.status{font-size:0;gap:0}.options{gap:11px}.brand{font-size:20px}
+ #start{display:flex;flex-direction:column-reverse;align-items:start;gap:16px}
+ #start svg{width:140px;align-self:center}form{padding-bottom:12px}
+ #meta{font-size:12px}header{padding:13px 0}
+}
+@media(max-height:600px){#start svg{display:none}#start{display:block;padding:14px 0}h1{font-size:30px;margin:4px 0}#start p{font-size:14px}}
+</style>
+<main>
+<header><div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><path fill="#2749ed" d="M2 5h35L20 22Z"/><path fill="#122475" d="M2 5l18 17L2 17Z"/><path fill="#1884ff" d="M38 35H3l17-17Z"/><path fill="#14c6c7" d="M38 35 20 18l18 5Z"/></svg>
+Shashi One</div><div class="options"><span class="status">LOCAL · __BACKEND__</span><button id="reset">New chat</button></div></header>
+<section id="feed">
+<div id="start"><div><small>9B · Native preview</small><h1>What’s on<br>your mind?</h1><p>Chat runs on this computer. Your messages stay in this tab until you start a new chat or reload.</p></div><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 660 580" fill="none" role="img" aria-label="A folded blue hummingbird in flight">
+<defs>
+ <linearGradient id="top" x1=".15" y1="0" x2=".84" y2="1"><stop stop-color="#60c1ff"/><stop offset=".68" stop-color="#3378ff"/><stop offset="1" stop-color="#2141cf"/></linearGradient>
+ <linearGradient id="deep" x1="0" y1=".2" x2=".86" y2=".9"><stop stop-color="#12339a"/><stop offset="1" stop-color="#0a1254"/></linearGradient>
+ <linearGradient id="cyan" x1="0" y1=".2" x2=".86" y2=".9"><stop stop-color="#baf5ec"/><stop offset="1" stop-color="#31ced1"/></linearGradient>
+ <linearGradient id="indigo" x1=".1" y1=".2" x2=".8" y2=".8"><stop stop-color="#838ffa"/><stop offset="1" stop-color="#3d4bee"/></linearGradient>
+ <radialGradient id="fade"><stop stop-color="#a1caff" stop-opacity=".42"/><stop offset="1" stop-color="#a1caff" stop-opacity="0"/></radialGradient>
+ <pattern id="dots" width="15" height="15" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r=".78" fill="#596f97" opacity=".46"/></pattern>
+</defs>
+<ellipse cx="338" cy="290" rx="300" ry="288" fill="url(#fade)"/>
+<circle cx="327" cy="290" r="249" fill="url(#dots)"/>
+<g stroke="#6481bc" stroke-width=".9" opacity=".5"><circle cx="327" cy="290" r="245"/><circle cx="327" cy="290" r="184" stroke-dasharray="3 5"/><path d="M12 397 646 144M86 535 461 40M61 172 567 469" stroke-dasharray="4 5"/></g>
+<g fill="#2256de"><circle cx="82" cy="290" r="3.5"/><circle cx="326" cy="45" r="3.5"/><circle cx="531" cy="426" r="3.5"/></g>
+<g stroke="#ff663d" stroke-width="2"><path d="M559 109h16m-8-8v16M166 410h16m-8-8v16M463 471h10m-5-5v10"/></g>
+<g stroke-linejoin="round" stroke-width=".8">
+<!-- far wing -->
+<path fill="#3443bb" d="M303 289 320 105 399 15 369 231 343 306Z"/>
+<path fill="url(#indigo)" d="M303 289 320 105 399 15Z"/>
+<path fill="#2335ae" d="M303 289 399 15 354 204Z"/>
+<path fill="url(#cyan)" d="M354 204 399 15 369 231Z"/>
+<!-- split tail -->
+<path fill="url(#deep)" d="M329 323 172 388 30 533 286 396Z"/>
+<path fill="#215ce8" d="M291 357 172 388 30 533Z"/>
+<path fill="url(#indigo)" d="M318 335 240 441 112 560 185 420Z"/>
+<path fill="#131e72" d="M185 420 112 560 219 432 318 335Z"/>
+<path fill="url(#cyan)" d="M185 420 318 335 228 410Z"/>
+<!-- body -->
+<path fill="url(#top)" d="M207 410 278 272 423 181 494 226 409 344Z"/>
+<path fill="url(#deep)" d="M207 410 278 272 353 301Z"/>
+<path fill="#466aff" d="M207 410 353 301 409 344Z"/>
+<path fill="#2836bb" d="M353 301 423 181 445 271Z"/>
+<path fill="#8fe6f3" d="M353 301 445 271 409 344Z"/>
+<path fill="url(#cyan)" d="M445 271 494 226 409 344Z"/>
+<path fill="#ff7540" d="M423 181 494 226 445 271Z"/>
+<path fill="#ffb13c" d="M445 271 458 227 494 226Z"/>
+<!-- crown and beak -->
+<path fill="#12318e" d="M392 222 443 143 509 160 539 202 494 226Z"/>
+<path fill="#3187f7" d="M392 222 443 143 509 160Z"/>
+<path fill="#52d4df" d="M443 143 480 137 509 160Z"/>
+<path fill="url(#deep)" d="M392 222 509 160 470 211Z"/>
+<path fill="#3047bf" d="M470 211 539 202 494 226Z"/>
+<path fill="#fd5e30" d="M519 181 652 146 539 202Z"/>
+<path fill="#172363" d="M519 196 652 146 539 202Z"/>
+<circle fill="#efffff" cx="493" cy="183" r="6"/><circle fill="#101a48" cx="495" cy="182" r="3.5"/>
+<!-- near wing -->
+<path fill="url(#deep)" d="M353 301 232 333 117 244 46 55 262 136Z"/>
+<path fill="url(#top)" d="M46 55 262 136 353 301Z"/>
+<path fill="#98deff" d="M46 55 234 105 262 136Z"/>
+<path fill="#214cea" d="M46 55 353 301 166 211Z"/>
+<path fill="url(#indigo)" d="M46 55 166 211 117 244Z"/>
+<path fill="#2f43ba" d="M117 244 166 211 232 333Z"/>
+<path fill="#0e2b85" d="M166 211 353 301 232 333Z"/>
+<path fill="#467dff" d="m232 333 56-52 65 20Z"/>
+<path stroke="#ecffff" opacity=".56" d="m46 55 307 246-146 109m55-274 91 165 92-30m-279-60 187 90"/>
+</g>
+</svg>
+</div>
+<div id="messages" role="log" aria-live="polite"></div>
+</section>
+<form><div id="box">
+<textarea rows="2" placeholder="Ask Shashi One…" aria-label="Message" maxlength="8388608" autofocus></textarea>
+<div class="row"><span id="meta" role="status">__LIMITS__ · 256 reply budget</span><button id="go" type="submit">Send ↑</button></div>
+</div><footer>Replies can be wrong. Check important details.</footer></form>
+</main>
+<script>
+const $=s=>document.querySelector(s),input=$('textarea'),form=$('form'),meta=$('#meta'),send=$('#go');
+let messages=[],active=null;
+function add(role,text){
+ $('#start').hidden=true;
+ const node=document.createElement('article');node.className=role;node.textContent=text;$('#messages').appendChild(node);
+ $('#feed').scrollTop=$('#feed').scrollHeight;
+ return node;
+}
+function done(){
+ active=null;input.disabled=false;send.textContent="Send ↑";input.focus();
+}
+$('#reset').onclick=()=>{
+ active?.abort();done();messages=[];$('#messages').replaceChildren();$('#start').hidden=false;
+ input.value="";meta.textContent="__LIMITS__ · 256 reply budget";
+};
+input.onkeydown=e=>{
+ if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();form.requestSubmit()}
+};
+form.onsubmit=async e=>{
+ e.preventDefault();
+ if(active){active.abort();return}
+ const content=input.value.trim();if(!content)return;
+ const line=add('user',content);
+ const turns=[...messages,{role:'user',content}];
+ const task=active=new AbortController();input.value="";input.disabled=true;send.textContent="Stop";
+ meta.textContent="Processing on your computer…";
+ try{
+   const r=await fetch('/v1/chat/completions',{method:'POST',signal:task.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'shashi-one-v11',messages:turns,max_tokens:256})});
+   const a=await r.json();if(active!==task)return;
+   if(!r.ok)throw Error(a.error?.message||'Request failed');
+   const choice=a.choices[0];
+   if(!choice.message.content.trim())throw Error('Empty reply. Try rephrasing the question.');
+   add('assistant',choice.message.content);messages=[...turns,choice.message];
+   meta.textContent=(choice.finish_reason==='length'?'Reply limit · ':'')+a.usage.total_tokens+' tokens · '+a.timings.decode_tps.toFixed(1)+' tok/s';
+ }catch(err){
+   if(active!==task)return;
+   line.remove();input.value=content;meta.textContent='Ready';
+   add('error',task.signal.aborted?'Stopped.':err.message);
+ }finally{if(active===task)done()}
+};
+</script>
+</html>
