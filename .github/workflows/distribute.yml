@@ -1,9 +1,9 @@
-name: Prepare RC2 distribution
+name: Prepare Shashi One preview
 on:
   workflow_dispatch:
     inputs:
       operation:
-        description: Create an empty draft or verify an uploaded candidate
+        description: Prepare a draft with the frozen V11 weights or verify all assets
         type: choice
         required: true
         options:
@@ -12,11 +12,11 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: shashi-one-rc2
+  group: shashi-one-preview1
   cancel-in-progress: false
 jobs:
   draft:
-    if: github.ref == 'refs/heads/main'
+    if: github.event.repository.private && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/codex/shashi-public-preview')
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:

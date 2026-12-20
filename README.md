@@ -1,54 +1,137 @@
-# Shashi One 9B
+![Shashi One — Intelligence for the computer you already own.](site/readme.svg)
 
-**Intelligence for the computer you already own.**
+<p align="center">
+  <strong>9B</strong> · 2.98 GB · Native Rust · Public Preview 1
+</p>
+<p align="center">
+  <a href="#quick-start">Install</a> ·
+  <a href="#hardware">Hardware</a> ·
+  <a href="#chat-and-terminal">Chat</a> ·
+  <a href="#local-api">API</a> ·
+  <a href="native/README.md">Guide</a>
+</p>
 
-Run a text-only derivative of Qwen3.5-9B with a native executable and a 2.98 GB model file. Once installed, local chat, terminal prompts and the OpenAI-style API run offline. No Python installation is required.
+**Shashi One V11** runs Qwen3.5-9B locally with one executable and a compressed, text-only model. Chat in your browser, ask questions in the terminal or connect a local app. It works offline without Python or a cloud account.
 
-**V11 · Native RC2 · Private release candidate.** macOS uses a local Developer ID signature with no secure timestamp or notarization. Windows is unsigned. Distribution remains under review.
+## Quick start
 
-## Choose your build
+[Check your hardware](#hardware) and allow **5 GB of free space**. The commands below work once the [preview release](https://github.com/EntasisLabs/shashi-one/releases) is published. Each installer downloads the runtime and model, verifies their checksums and starts local chat.
 
-| Platform | Tested hardware | Input and output limits |
-|---|---|---|
-| macOS · Metal | Apple M4, 16 GB | 131,072 input + 8,192 output |
-| Linux · CPU | Ryzen 5 7640HS | 4,096 input + 1,024 output |
-| Linux · ROCm hybrid | Radeon 760M + Ryzen 5 7640HS | 4,096 input + 1,024 output |
-| Windows · CUDA | RTX 2060, 6 GB | 1,024 shared positions |
-
-The chat template counts toward input. On CUDA, input plus requested output minus one must fit in 1,024 positions. Read the [hardware requirements and runtime guide](native/README.md) before downloading. Only the listed machines have been tested. The full Metal capacity check used a synthetic log and a repetitive reply on the earlier native candidate. Long prompts can take tens of minutes.
-
-## Install the candidate
-
-Reviewers with draft access can download the platform ZIP and both model parts from [Releases](https://github.com/EntasisLabs/shashi-one/releases) into an empty folder. For a full package audit, download all ten attached assets and run `bash release/verify.sh /path/to/folder` from the repository using Bash, OpenSSL with CMS support, shasum and unzip. The script verifies the pinned signing certificate, signed checksums, ZIPs, source and reassembled model. Use a trusted checkout for the verifier.
-
-### Mac or Linux
-
-From this repository, point the installer at the downloaded files. It verifies the selected package and both model parts, joins the parts and installs into your user account. Existing installations are preserved.
+### Apple Silicon or Linux CPU
 
 ```sh
-bash release/install.sh /path/to/folder
-"$HOME/.local/bin/shashi" serve
+curl -fsSL https://github.com/EntasisLabs/shashi-one/releases/download/v0.1.0-preview.1/install.sh | bash -s -- --start
 ```
 
-For Radeon, make the directory containing `libamdhip64.so.7` available to the dynamic loader before installing and running. Then use `bash release/install.sh /path/to/folder rocm` and `"$HOME/.local/bin/shashi" --backend rocm serve`.
+Requires curl and unzip. [Review the installer](release/install.sh). The Mac build is locally signed with Developer ID, without a secure timestamp or Apple notarization.
 
-### Windows
+<details>
+<summary><strong>Linux · Radeon 760M</strong></summary>
 
-Verify the files against the signed checksums first. From the downloads directory in Command Prompt, unpack the CUDA ZIP in a new folder and join the parts in order.
+Make sure the loader can find `libamdhip64.so.7` during installation and use. The GPU handles selected operations and the CPU verifies drafts.
 
-```bat
-mkdir shashi-rc2
-tar -xf shashi-v11-windows-x86_64-cuda.zip -C shashi-rc2
-copy /b shashi-one-v11.shashi.part1+shashi-one-v11.shashi.part2 shashi-rc2\shashi-one-v11.shashi
-cd shashi-rc2
-shashi.exe verify
-shashi.exe serve
+```sh
+curl -fsSL https://github.com/EntasisLabs/shashi-one/releases/download/v0.1.0-preview.1/install.sh | bash -s -- --start rocm
 ```
 
-Open [local chat](http://127.0.0.1:8787/) after startup. The server binds to loopback and has no authentication. Keep it local.
+</details>
 
-## Release process
+<details>
+<summary><strong>Windows · NVIDIA CUDA</strong></summary>
 
-The manual [distribution workflow](.github/workflows/distribute.yml) works only on the private repository's main branch. Run **prepare** to create a draft tied to the current commit. Upload the files listed in [SHA256SUMS](release/SHA256SUMS) plus the checksum file and its detached CMS signature. Run **verify** to download the draft, compare it to the reviewed files and update the draft notes. The workflow never publishes. Re-running verification leaves the release in draft mode.
+The Windows executable is unsigned. [Review the installer](release/install.ps1) before running this command in PowerShell.
 
-The [runtime](LICENSE) is MIT licensed. See [model terms](native/MODEL-LICENSE), [modification notice](native/MODEL-NOTICE) and [dependency notices](native/THIRD_PARTY_NOTICES.txt).
+```powershell
+& ([scriptblock]::Create((New-Object Net.WebClient).DownloadString('https://github.com/EntasisLabs/shashi-one/releases/download/v0.1.0-preview.1/install.ps1'))) -Start
+```
+
+</details>
+
+**Open [local chat](http://127.0.0.1:8787/)** when the server is ready. Keep the terminal open while you chat. Press `Ctrl+C` to stop.
+
+<details>
+<summary><strong>Restart offline</strong></summary>
+
+On Mac or Linux, run `shashi serve` if `~/.local/bin` is on your PATH. Otherwise use the full command for your platform.
+
+| Platform | Start the server |
+| --- | --- |
+| Apple Silicon or Linux CPU | `~/.local/bin/shashi serve` |
+| Linux Radeon | `~/.local/bin/shashi --backend rocm serve` |
+| Windows PowerShell | `& "$env:LOCALAPPDATA\ShashiOne\v11-preview1\shashi.exe" serve` |
+
+</details>
+
+## Hardware
+
+| Backend | Tested on | Token limits |
+| --- | --- | --- |
+| **Metal** | Apple M4 · 16 GB | 131,072 input + 8,192 output |
+| **Linux CPU** | Ryzen 5 7640HS | 4,096 input + 1,024 output |
+| **Linux ROCm** | Radeon 760M + Ryzen 5 7640HS | 4,096 input + 1,024 output |
+| **Windows CUDA** | RTX 2060 · 6 GB | 1,024 shared positions |
+
+Only these systems were tested. Both Linux builds require a compatible Zen 4 CPU with AVX-512 and OpenMP. CUDA requires compute capability 7.5 on device zero and at least 4,100 MiB of free VRAM. [Full hardware requirements](native/README.md#tested-hardware)
+
+> **128K on Mac is experimental.** Long prompts can take tens of minutes. The full capacity test used synthetic data on an earlier build. The formatted conversation and thinking tokens take up prompt space. On CUDA, input plus requested output minus one must fit within 1,024 positions.
+
+## Chat and terminal
+
+| Mode | When to use it | Thinking budget |
+| --- | --- | --- |
+| **Direct** | Quick questions and long documents | Off |
+| **Think** · default | Everyday questions that need a few steps | Up to 704 tokens |
+| **Deep** · Mac | Harder questions when you can wait | Up to 2,048 tokens |
+
+Chat and `ask` show only the final answer. The automatic budget shrinks to fit the available context. You can also set a specific budget in the terminal.
+
+```sh
+shashi ask "What is the capital of France?" --direct
+shashi ask "Compare two ways to handle a slow database query." --thinking 512
+```
+
+## Local API
+
+Connect an OpenAI-style text client to the running server.
+
+| Setting | Value |
+| --- | --- |
+| Base URL | `http://127.0.0.1:8787/v1` |
+| Model | `shashi-one-v11` |
+| Temperature | `0` |
+| Streaming | Off |
+| Thinking | Direct by default. Send `"thinking_tokens":"auto"` to enable it. |
+
+Include the full conversation with each request. The server has no authentication. Keep it on loopback. [Example request and API limits](native/README.md#local-api)
+
+## Manual installation and verification
+
+<details>
+<summary><strong>Install from downloaded files</strong></summary>
+
+Download your platform ZIP and both numbered model parts from [Releases](https://github.com/EntasisLabs/shashi-one/releases) into an empty folder. From a trusted checkout of the matching version, run the command for your platform. The installers preserve existing installations.
+
+| Platform | Command |
+| --- | --- |
+| Apple Silicon or Linux CPU | `bash release/install.sh /path/to/folder` |
+| Linux Radeon | `bash release/install.sh /path/to/folder rocm` |
+| Windows PowerShell, if local policy permits | `.\release\install.ps1 -Source C:\Downloads` |
+
+</details>
+
+<details>
+<summary><strong>Verify the complete release</strong></summary>
+
+Download all eleven attached assets. From a clean checkout of the matching version, run the following command with Bash, OpenSSL with CMS support, shasum and unzip installed.
+
+```sh
+bash release/verify.sh /path/to/folder
+```
+
+The verifier checks the pinned signing certificate, detached signature, checksums, ZIPs, reassembled model and source. Keep build output outside the native source directory for this check.
+
+</details>
+
+---
+
+[MIT runtime](LICENSE) · [Apache 2.0 model](native/MODEL-LICENSE) · [Qwen3.5-9B modification notice](native/MODEL-NOTICE) · [Dependency notices](native/THIRD_PARTY_NOTICES.txt)

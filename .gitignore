@@ -76,3 +76,14 @@
 /native/tests/*
 !/native/tests/retrieval.mjs
 !/native/tests/smoke.mjs
+!/release/install.ps1
+!/site/
+/site/*
+!/site/index.html
+!/site/release.js
+!/site/bird.svg
+!/site/mark.svg
+!/site/LICENSE
+!/site/MODEL-NOTICE
+!/site/MODEL-LICENSE
+!/site/readme.svg

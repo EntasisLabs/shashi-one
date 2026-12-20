@@ -45,3 +45,20 @@ await ask([q, a, user("Which country is that in?")]);
 await ask([user("Write the first ten positive integers.")], 1);
 assert.deepEqual(await ask([q]), a);
 console.log(health.backend, "passed local API smoke checks");
+for(const bad of [-1, false, "fast", 8193]) {
+  assert.equal((await send([q],{thinking_tokens:bad})).status,400);
+}
+for(const budget of [8,"auto",0]) {
+  const res=await send([q],{max_tokens:24,thinking_tokens:budget});
+  const data=await res.json();
+  assert.equal(res.status,200,JSON.stringify(data));
+  const t=data.timings.thinking,u=data.usage;
+  assert.equal(t.budget,budget==="auto"?704:budget);
+  assert.ok(t.tokens<=t.budget && (budget===0?t.tokens===0:t.tokens>0));
+  assert.equal(u.completion_tokens_details.reasoning_tokens,t.tokens);
+  assert.ok(u.completion_tokens-t.tokens<=24);
+  assert.equal(u.total_tokens,u.prompt_tokens+u.completion_tokens);
+  assert.doesNotMatch(JSON.stringify(data),/<\/?think>|reasoning_content/);
+  if (!budget) assert.deepEqual(data.choices[0].message,a);
+}
+console.log(health.backend,"passed thinking limits, response and direct replay checks");

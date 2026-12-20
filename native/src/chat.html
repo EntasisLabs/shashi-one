@@ -36,6 +36,10 @@ form{padding:12px 0 20px}
 textarea{outline:none;resize:none;max-height:16vh;min-height:50px;padding:0 3px;width:100%;border:0;background:transparent}
 #go{background:var(--blue);color:white;border:0;padding:10px 20px}
 #go:enabled:hover{background:#1638bd;color:white}
+select{font:500 14px "Helvetica Neue",Arial,sans-serif;color:var(--ink);background:#edf2ff;border:1px solid #d3defd;border-radius:10px;padding:9px;max-width:100%}
+.controls{gap:10px;flex-wrap:wrap}.controls label{display:flex;gap:7px;align-items:center;font-size:13px;color:var(--muted)}
+#meta{display:block;margin-top:10px;min-height:20px;text-align:center}
+@media(max-width:480px){.controls label{font-size:0;gap:0}.controls select{font-size:13px;padding:8px 4px}#go{padding:9px 13px}}
 #meta,footer{font-size:13px;color:var(--muted)}
 footer{text-align:center;margin-top:10px}
 @media(max-width:600px){
@@ -111,8 +115,12 @@ Shashi One</div><div class="options"><span class="status">LOCAL · __BACKEND__</
 </section>
 <form><div id="box">
 <textarea rows="2" placeholder="Ask Shashi One…" aria-label="Message" maxlength="8388608" autofocus></textarea>
-<div class="row"><span id="meta" role="status">__LIMITS__ · 256 reply budget</span><button id="go" type="submit">Send ↑</button></div>
-</div><footer>Replies can be wrong. Check important details.</footer></form>
+<div class="row controls"><label>Mode<select id="mode" aria-label="Response mode">
+<option value="auto">Think · up to 704</option>
+<option value="0">Direct · fastest</option>
+</select></label><label>Reply<select aria-label="Maximum reply tokens" id="limit">
+<option>128</option><option selected>256</option><option>512</option></select></label><button id="go" type="submit">Send ↑</button></div>
+</div><span id="meta" role="status">__LIMITS__</span><footer>Replies can be wrong. Check important details.</footer></form>
 </main>
 <script>
 const $=s=>document.querySelector(s),input=$('textarea'),form=$('form'),meta=$('#meta'),send=$('#go');
@@ -123,12 +131,18 @@ function add(role,text){
  $('#feed').scrollTop=$('#feed').scrollHeight;
  return node;
 }
+const mode=$('#mode'),limit=$('#limit');
+if('__BACKEND__'==='metal'){
+ mode.add(new Option('Deep · 2,048','2048'));
+ for(const n of [1024,2048,4096,8192])limit.add(new Option(n,n));
+}else if('__BACKEND__'!=='cuda'){limit.add(new Option(1024,1024))}
+function busy(value){mode.disabled=limit.disabled=input.disabled=value}
 function done(){
- active=null;input.disabled=false;send.textContent="Send ↑";input.focus();
+ active=null;busy(false);send.textContent="Send ↑";input.focus();
 }
 $('#reset').onclick=()=>{
  active?.abort();done();messages=[];$('#messages').replaceChildren();$('#start').hidden=false;
- input.value="";meta.textContent="__LIMITS__ · 256 reply budget";
+ input.value="";meta.textContent="__LIMITS__";
 };
 input.onkeydown=e=>{
  if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();form.requestSubmit()}
@@ -139,16 +153,17 @@ form.onsubmit=async e=>{
  const content=input.value.trim();if(!content)return;
  const line=add('user',content);
  const turns=[...messages,{role:'user',content}];
- const task=active=new AbortController();input.value="";input.disabled=true;send.textContent="Stop";
- meta.textContent="Processing on your computer…";
+ const task=active=new AbortController();input.value="";busy(true);send.textContent="Stop";
+ const thinking=mode.value==='auto'?'auto':Number(mode.value);
+ meta.textContent=thinking?'Thinking locally… This can take a minute or longer.':'Answering locally…';
  try{
-   const r=await fetch('/v1/chat/completions',{method:'POST',signal:task.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'shashi-one-v11',messages:turns,max_tokens:256})});
+   const r=await fetch('/v1/chat/completions',{method:'POST',signal:task.signal,headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'shashi-one-v11',messages:turns,max_tokens:Number(limit.value),thinking_tokens:thinking})});
    const a=await r.json();if(active!==task)return;
    if(!r.ok)throw Error(a.error?.message||'Request failed');
    const choice=a.choices[0];
    if(!choice.message.content.trim())throw Error('Empty reply. Try rephrasing the question.');
    add('assistant',choice.message.content);messages=[...turns,choice.message];
-   meta.textContent=(choice.finish_reason==='length'?'Reply limit · ':'')+a.usage.total_tokens+' tokens · '+a.timings.decode_tps.toFixed(1)+' tok/s';
+   meta.textContent=(choice.finish_reason==='length'?'Reply limit · ':'')+(a.timings.thinking.tokens?a.timings.thinking.tokens+' thinking tokens':'Direct')+' · '+a.usage.total_tokens+' tokens total' ;
  }catch(err){
    if(active!==task)return;
    line.remove();input.value=content;meta.textContent='Ready';
