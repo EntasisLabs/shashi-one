@@ -30,7 +30,7 @@ const downloads=[
     "limit": "131,072",
     "requirements": "Apple Silicon. Developer ID signed locally without a secure timestamp or Apple notarization. The download helper is a shell script.",
     "how": "Run Get-Model.command, then open Shashi One Work.app. Keep the entire folder together.",
-    "url": "https://github.com/EntasisLabs/shashi-one/releases/download/v0.2.0-work-preview.2/shashi-work-macos-arm64-metal.zip",
+    "url": "https://github.com/EntasisLabs/shashi-one/releases/download/v0.2.1-work-preview.2/shashi-work-macos-arm64-metal.zip",
     "size": "21.6 MB",
     "digest": "ba800eeaf1e0adf287b81c978cfd8aa9280c84965c855437afd21fe139352f7a"
   },
@@ -40,7 +40,7 @@ const downloads=[
     "limit": "131,072",
     "requirements": "x86-64 with Zen 4 AVX-512 BF16, VNNI, BW and DQ. Requires glibc 2.39+, GTK 3, libstdc++, libgomp and OpenSSL 3.",
     "how": "Run bash Get-Model.sh, then ./shashi in the extracted folder.",
-    "url": "https://github.com/EntasisLabs/shashi-one/releases/download/v0.2.0-work-preview.2/shashi-work-linux-x64-cpu.zip",
+    "url": "https://github.com/EntasisLabs/shashi-one/releases/download/v0.2.1-work-preview.2/shashi-work-linux-x64-cpu.zip",
     "size": "25.5 MB",
     "digest": "fd123f5bd6b16b17b9f7c1a8f13db79d012cde419f2b66b7f7ce372c15f0350d"
   },
@@ -50,7 +50,7 @@ const downloads=[
     "limit": "131,072",
     "requirements": "Same Linux CPU and library requirements, plus Radeon gfx1103 and libamdhip64.so.7 on the loader path. The CPU verifies drafts.",
     "how": "Run bash Get-Model.sh, then ./shashi. This package selects ROCm automatically.",
-    "url": "https://github.com/EntasisLabs/shashi-one/releases/download/v0.2.0-work-preview.2/shashi-work-linux-x64-rocm.zip",
+    "url": "https://github.com/EntasisLabs/shashi-one/releases/download/v0.2.1-work-preview.2/shashi-work-linux-x64-rocm.zip",
     "size": "25.5 MB",
     "digest": "6975318c5fb72bbdced71b0ffe61296c67af860922ced168fe71ad4ea7c86faa"
   },
@@ -59,20 +59,20 @@ const downloads=[
     "hardware": "RTX 2060 · 6 GB",
     "limit": "32,768 shared¹",
     "requirements": "Unsigned. Windows 11 x64 with an NVIDIA driver and compute capability 7.5 on device zero. Close other GPU apps to free memory.",
-    "how": "Run Get-Model.cmd, then open shashi.exe.",
-    "url": "https://github.com/EntasisLabs/shashi-one/releases/download/v0.2.0-work-preview.2/shashi-work-windows-x64-cuda.zip",
+    "how": "Extract to a new folder. Copy your V11 model beside shashi.exe, run Get-Model.cmd, then open shashi.exe.",
+    "url": "https://github.com/EntasisLabs/shashi-one/releases/download/v0.2.1-work-preview.2/shashi-work-windows-x64-cuda.zip",
     "size": "23.3 MB",
-    "digest": "f14b6032e0a4cb4afbc24b05309f34fd1e2555e0ddb984ede3e8364a24a425ab"
+    "digest": "0bc6a97e59b791c5c7a6ee663941a5765ae0f174f57b9207dd391bbcdeb7ca15"
   },
   {
     "label": "Windows Vulkan",
     "hardware": "RTX 2060 · 6 GB",
     "limit": "16,384",
-    "requirements": "Unsigned. Windows 11 x64 with a hardware Vulkan driver. Intel Arc and AMD graphics remain untested.",
-    "how": "Run Get-Model.cmd, then open shashi.exe.",
-    "url": "https://github.com/EntasisLabs/shashi-one/releases/download/v0.2.0-work-preview.2/shashi-work-windows-x64-vulkan.zip",
+    "requirements": "Unsigned. Windows 11 x64 with a Vulkan driver. BF16 cache only. Desktop startup on Intel Arc and AMD graphics remains unverified.",
+    "how": "Extract to a new folder. Copy your V11 model beside shashi.exe, run Get-Model.cmd, then open shashi.exe.",
+    "url": "https://github.com/EntasisLabs/shashi-one/releases/download/v0.2.1-work-preview.2/shashi-work-windows-x64-vulkan.zip",
     "size": "23.3 MB",
-    "digest": "5dfc313d9d7e7163435cfd3bdd391b15ccb80b9291645f9e8c4735958989cf9b"
+    "digest": "3ab0c01e837d39dba341caa3ce2fc6f015c29276ed9fa51aaacd9ff7f057e363"
   }
 ];
 choices('platform',i=>{

@@ -67,7 +67,7 @@ article a{margin-top:auto;align-self:flex-start;padding-top:14px;font-weight:550
 <header><a class="brand" href="#top"><img src="mark.svg" alt="">Shashi One</a><nav><a href="#examples">Examples</a><a href="#devices">Benchmarks</a><a href="#install">Get Work ↓</a></nav></header>
 <main id="top">
 <section class="hero"><div>
-<div class="tag">9B text model &nbsp; / &nbsp; V11 &nbsp; / &nbsp; Work Preview 2</div>
+<div class="tag">9B text model &nbsp; / &nbsp; V11 &nbsp; / &nbsp; Work Preview 2.1</div>
 <h1>Intelligence for<br>the computer<br><span>you already own.</span></h1>
 <p class="lead">Shashi One isn't designed to win every benchmark. It's designed to deliver useful, responsive intelligence while leaving enough resources for everything else you do.</p>
 <div class="buttons"><a class="action" href="#install">Get Shashi One <span>↓</span></a><a class="action light" href="#platform">Check your hardware</a></div>
@@ -98,15 +98,15 @@ article a{margin-top:auto;align-self:flex-start;padding-top:14px;font-weight:550
 </div>
 <p class="note">The token limits apply to the thinking stage. The model reads the extended prompt again to produce the final answer. Times cover prompt processing and decoding across both stages, excluding startup and transport. On the longest setting, 33 of 48 questions exhausted the thinking budget. This is a small English sample.</p>
 </section>
-<section id="install" class="panel setup"><div class="tag">Work Preview 2 · Desktop</div>
+<section id="install" class="panel setup"><div class="tag">Work Preview 2.1 · Desktop</div>
 <h2>Get Shashi One Work</h2>
-<p class="measure">Ask a question about a folder and check the passage behind the answer. Choose one ZIP for your hardware. Each build uses the same 2.98 GB V11 model.</p>
+<p class="measure">Ask a question about a folder and check the passage behind the answer. Choose one ZIP for your hardware. This update fixes hidden windows on Windows. Reuse your existing 2.98 GB V11 model.</p>
 <div class="samples" id="platform" role="group" aria-label="Choose a platform"><button aria-pressed="true">Apple Silicon</button><button aria-pressed="false">Linux CPU</button><button aria-pressed="false">Linux ROCm</button><button aria-pressed="false">Windows CUDA</button><button aria-pressed="false">Windows Vulkan</button></div>
 <div id="package-info" aria-live="polite"><p class="note" id="requirements"></p><p class="note" id="where"></p></div>
-<div class="buttons"><a class="action" id="download" href="https://github.com/EntasisLabs/shashi-one/releases/tag/v0.2.0-work-preview.2">View downloads ↓</a><a class="action light" href="https://github.com/EntasisLabs/shashi-one/blob/v0.2.0-work-preview.2/README.md#try-work">Try the examples</a></div>
+<div class="buttons"><a class="action" id="download" href="https://github.com/EntasisLabs/shashi-one/releases/tag/v0.2.1-work-preview.2">View downloads ↓</a><a class="action light" href="https://github.com/EntasisLabs/shashi-one/blob/v0.2.1-work-preview.2/README.md#try-work">Try the examples</a></div>
 <details><summary>Check the ZIP’s SHA-256</summary><div id="fingerprint"></div></details>
 <p class="note">Extract the entire folder. Allow 6 GB free for setup, or copy your existing shashi-one-v11.shashi into the folder first. Keep the files together for offline use. Follow your device’s software policy.</p>
-<div class="resources"><a href="https://github.com/EntasisLabs/shashi-one/releases/tag/v0.2.0-work-preview.2">All five downloads</a><a href="https://github.com/EntasisLabs/shashi-one/blob/v0.2.0-work-preview.2/README.md#hardware">Hardware and setup</a><a href="https://github.com/EntasisLabs/shashi-one/releases/download/v0.2.0-work-preview.2/SHA256SUMS">Checksums</a><a href="https://github.com/EntasisLabs/shashi-one/blob/v0.1.0-preview.1/README.md#quick-start">Original terminal installers</a></div>
+<div class="resources"><a href="https://github.com/EntasisLabs/shashi-one/releases/tag/v0.2.1-work-preview.2">All five downloads</a><a href="https://github.com/EntasisLabs/shashi-one/blob/v0.2.1-work-preview.2/README.md#hardware">Hardware and setup</a><a href="https://github.com/EntasisLabs/shashi-one/releases/download/v0.2.1-work-preview.2/SHA256SUMS">Checksums</a><a href="https://github.com/EntasisLabs/shashi-one/blob/v0.1.0-preview.1/README.md#quick-start">Original terminal installers</a></div>
 </section>
 <section class="panel split" id="local"><div><div class="tag">Local chat</div><h2>Take a moment<br>or go direct.</h2><p>Work opens first. Choose New chat, then use Direct for quick replies or Think for a longer answer. The full conversation counts toward the context limit.</p>
 <p class="note">Long contexts are experimental and can take minutes to hours. Use Direct near the limit.</p></div>
@@ -114,5 +114,5 @@ article a{margin-top:auto;align-self:flex-start;padding-top:14px;font-weight:550
 <p>Run the included executable with <code>serve</code> first. Choose an OpenAI-style connection. Use these settings for a local text client.</p>
 <dl><dt>Base URL</dt><dd>http://127.0.0.1:8787/v1</dd><dt>Model</dt><dd>shashi-one-v11</dd><dt>Settings</dt><dd>Temperature 0 · Streaming off</dd></dl>
 <p class="note">The API uses Direct by default. Send <code>"thinking_tokens": "auto"</code> for Think mode. No API key is required. Keep the server on this computer. Tool calls and images are unsupported.</p></div></section>
-</main><footer><span>Shashi One 9B · V11 · Work Preview 2</span><span><a href="MODEL-NOTICE">Qwen3.5-9B derivative</a> · <a href="MODEL-LICENSE">Apache 2.0 model</a> · <a href="LICENSE">MIT runtime</a></span></footer>
-<script src="release.js"></script></body></html>
+</main><footer><span>Shashi One 9B · V11 · Work Preview 2.1</span><span><a href="MODEL-NOTICE">Qwen3.5-9B derivative</a> · <a href="MODEL-LICENSE">Apache 2.0 model</a> · <a href="LICENSE">MIT runtime</a></span></footer>
+<script src="release.js?v=2.1"></script></body></html>
