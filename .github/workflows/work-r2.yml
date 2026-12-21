@@ -1,0 +1,42 @@
+name: Stage private Windows Work preview on R2
+on:
+  push:
+    branches: [codex/shashi-r2]
+    paths:
+      - .github/workflows/work-r2.yml
+      - release/work-r2.py
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: shashi-work-r2
+  cancel-in-progress: false
+jobs:
+  stage:
+    if: github.repository == 'EntasisLabs/shashi-one' && (github.ref == 'refs/heads/codex/shashi-r2' || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Assemble portable ZIP from the reviewed draft runtime and public V11 parts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 release/work-r2.py assemble
+      - name: Upload immutable object, verify readback and issue two-day download
+        env:
+          R2_BUCKET: ${{ vars.R2_BUCKET }}
+          R2_ENDPOINT: ${{ vars.R2_ENDPOINT }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+          AWS_EC2_METADATA_DISABLED: 'true'
+          AWS_PAGER: ''
+          AWS_REQUEST_CHECKSUM_CALCULATION: WHEN_REQUIRED
+          AWS_RESPONSE_CHECKSUM_VALIDATION: WHEN_REQUIRED
+        run: python3 release/work-r2.py publish
+      - name: Deliver the link only to the unpublished staging draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 release/work-r2.py deliver
