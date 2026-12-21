@@ -18,7 +18,7 @@ import zipfile
 REPO = "EntasisLabs/shashi-one"
 TAG = "v0.1.0-work-vulkan.1"
 RUNTIME = "shashi-work-windows-x64-vulkan-runtime.zip"
-RUNTIME_SHA = "3c8566f0ce627ae41a5f9ad565694bb22a2d73c9fd79b78ac54bc76027fb8a52"
+RUNTIME_SHA = "f16c1cd0dc8cf61c53716e723c1cfb3265f788a811659b1aefc083ec5d2a57d5"
 MODEL = "shashi-one-v11.shashi"
 MODEL_SHA = "603b1eadb0c33833812cf5b1871aa9fc7262ee544f268c9eacef313574813240"
 PARTS = ("c57860dea5625f468ac175c866a7acbd82d5d7e8081c3c75c18acfaea1e07f04",
@@ -62,6 +62,7 @@ def package(folder):
         shutil.copyfile(runtime, folder / OUT)
     with zipfile.ZipFile(folder / OUT, "a", allowZip64=True) as dest:
         info = zipfile.ZipInfo(MODEL, (2026, 1, 1, 0, 0, 0))
+        info.create_system = 3  # Pin creator metadata across Windows and Linux.
         info.external_attr = 0o100644 << 16
         h = hashlib.sha256()
         with dest.open(info, "w", force_zip64=True) as target:
