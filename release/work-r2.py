@@ -17,15 +17,15 @@ import zipfile
 
 REPO = "EntasisLabs/shashi-one"
 TAG = "v0.1.0-work-vulkan.1"
-RUNTIME = "shashi-work-windows-x64-vulkan-fast2.zip"
-RUNTIME_SHA = "420a579f967dbb6d0a4ee0cd735d17b0014c0360dfb8c214745b922fc7f3118f"
+RUNTIME = "shashi-work-windows-x64-vulkan-fast3.zip"
+RUNTIME_SHA = "6c0fc2a70aad20f5bac8c93e58043d6309ed06fcb25c7dc148905afd3289633b"
 MODEL = "shashi-one-v11.shashi"
 MODEL_SHA = "603b1eadb0c33833812cf5b1871aa9fc7262ee544f268c9eacef313574813240"
 PARTS = ("c57860dea5625f468ac175c866a7acbd82d5d7e8081c3c75c18acfaea1e07f04",
          "f9d3b6e4bdc829e3544ec21001c088d63fb717d6eb7f2626e3ec1eace050ad5f")
-OUT = "Shashi-Work-Windows-x64-Vulkan-Fast2-Offline.zip"
+OUT = "Shashi-Work-Windows-x64-Vulkan-Fast3-Offline.zip"
 ROOT = Path(os.getenv("RUNNER_TEMP", ".")) / "work-distribution"
-LINK = "private-download-fast2.txt"
+LINK = "private-download-fast3.txt"
 
 
 def run(args, **opts):
