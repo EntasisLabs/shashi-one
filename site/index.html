@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Shashi One · Intelligence for the computer you already own.</title>
-<meta name="description" content="Run a compressed Qwen3.5-9B text model on Apple Silicon, Linux CPU, Radeon or Windows CUDA. Explore the performance, tradeoffs and offline runtime.">
+<meta name="description" content="Run a compressed Qwen3.5-9B text model on Apple Silicon, Linux CPU, Radeon, Windows CUDA or Vulkan. Explore the performance, tradeoffs and offline runtime.">
 <meta property="og:title" content="Shashi One · Intelligence for the computer you already own.">
 <meta property="og:description" content="Run a 9B text model offline on supported Macs, Linux PCs and Windows PCs. 2.98 GB on disk.">
 <link rel="icon" href="mark.svg">
@@ -54,27 +54,34 @@ article a{margin-top:auto;align-self:flex-start;padding-top:14px;font-weight:550
 #platform{scroll-margin-top:100px}#commands{user-select:all;word-break:break-word}#install #requirements{max-width:820px;color:var(--ink)}
 #install .terminal .line{flex-wrap:wrap;gap:9px}#install .terminal button{white-space:nowrap}
 @media(max-width:480px){#install .terminal{padding:17px}#install .terminal button{font-size:13px}#install .terminal pre{font-size:13px}.hero .buttons{gap:9px}.hero .tag{letter-spacing:.5px}}
+#download{max-width:100%;box-sizing:border-box;line-height:1.4}
+#install .buttons{margin-top:20px}
+#package-info{min-height:110px}
+#fingerprint{overflow-wrap:anywhere;font:13px/1.5 var(--mono);user-select:all}
+#install summary{cursor:pointer;color:var(--blue);margin:18px 0 8px}
+#install .samples button{max-width:100%}
+@media(max-width:480px){#platform button{font-size:14px;padding:10px 11px}#download{font-size:14px;padding:12px}#package-info{min-height:0}}
 </style>
 </head>
 <body>
-<header><a class="brand" href="#top"><img src="mark.svg" alt="">Shashi One</a><nav><a href="#examples">Examples</a><a href="#devices">Benchmarks</a><a href="#install">Get Preview ↓</a></nav></header>
+<header><a class="brand" href="#top"><img src="mark.svg" alt="">Shashi One</a><nav><a href="#examples">Examples</a><a href="#devices">Benchmarks</a><a href="#install">Get Work ↓</a></nav></header>
 <main id="top">
 <section class="hero"><div>
-<div class="tag">9B text model &nbsp; / &nbsp; V11 &nbsp; / &nbsp; Public preview</div>
+<div class="tag">9B text model &nbsp; / &nbsp; V11 &nbsp; / &nbsp; Work Preview 2</div>
 <h1>Intelligence for<br>the computer<br><span>you already own.</span></h1>
 <p class="lead">Shashi One isn't designed to win every benchmark. It's designed to deliver useful, responsive intelligence while leaving enough resources for everything else you do.</p>
 <div class="buttons"><a class="action" href="#install">Get Shashi One <span>↓</span></a><a class="action light" href="#platform">Check your hardware</a></div>
 </div><img class="bird" src="bird.svg" alt="Blue origami hummingbird." width="660"></section>
 <section class="facts" aria-label="Native RC2 direct answers on Apple M4">
-<div><h3>Model on disk</h3><p class="metric">2.98 <span>GB</span></p><p>Includes the tokenizer, predictor and V11 adapter. The installer adds the runtime.</p></div>
+<div><h3>Model on disk</h3><p class="metric">2.98 <span>GB</span></p><p>Includes the tokenizer, predictor and V11 adapter. Download the runtime separately.</p></div>
 <div><h3>Decode speed · Apple M4</h3><p class="metric">43.96 <span>tokens/s</span></p><p>RC2 Direct on 48 short prompts. Excludes loading and prompt processing.</p></div>
 <div><h3>Median reply · Apple M4</h3><p class="metric">0.92 <span>seconds</span></p><p>RC2 Direct after loading. Thinking takes longer, especially on complex tasks.</p></div>
 </section><section id="examples" class="panel split"><div><div class="tag">Recorded outputs</div><h2>Try a few examples</h2><p>These are actual replies from the earlier 80-prompt test, reproduced on the M4 with RC2, including a math mistake. Select a task to see the prompt, response and grade.</p>
 <div class="samples" id="tasks"><button aria-pressed="true">Python</button><button aria-pressed="false">Writing</button><button aria-pressed="false">Math</button></div></div>
 <div class="box" aria-live="polite"><div class="small" style="margin-top:0">Prompt</div><p id="prompt"></p><div class="small">Shashi One</div><pre id="reply"></pre><p class="note" id="grade"></p></div></section>
 <section class="panel" id="devices"><div class="tag">Native RC2 · Direct answers</div>
-<h2>One model, four backends</h2>
-<p class="measure">All four backends answered the same 13 questions correctly. Shashi One did best on factual recall. It struggled with multi-step reasoning and following several constraints at once.</p>
+<h2>The earlier four-backend test</h2>
+<p class="measure">In RC2, all four backends answered the same 13 questions correctly. Shashi One did best on factual recall. It struggled with multi-step reasoning and following several constraints at once.</p>
 <div class="scroll"><table><thead><tr><th>Backend</th><th>Tested hardware</th><th>Decode tok/s</th><th>Total time</th><th>Correct</th></tr></thead><tbody id="replay"><tr><td>Metal</td><td>Apple M4 · 16 GB</td><td><span class="bar" style="--width:67"></span>43.96</td><td>63.4 s</td><td>13/48</td></tr>
 <tr><td>CUDA</td><td>RTX 2060 · 6 GB</td><td><span class="bar" style="--width:100"></span>65.62</td><td>39.4 s</td><td>13/48</td></tr>
 <tr><td>CPU</td><td>Ryzen 5 7640HS</td><td><span class="bar" style="--width:21"></span>14.04</td><td>169.6 s</td><td>13/48</td></tr>
@@ -83,7 +90,7 @@ article a{margin-top:auto;align-self:flex-start;padding-top:14px;font-weight:550
 <section id="study" class="panel">
 <div class="tag">Thinking study · Apple M4</div>
 <h2>What changes with more time?</h2>
-<p class="measure">We gave the same 9B model time to think before answering the same 48 questions. We kept the final answer limits and grading rules fixed. These results come from a separate RC2 study. This preview brings the same two-pass method to chat. Choose Direct for speed, Think for up to 704 tokens, or Deep on Mac for up to 2,048.</p>
+<p class="measure">We gave the same 9B model time to think before answering the same 48 questions. We kept the final answer limits and grading rules fixed. These results come from a separate RC2 study. This preview brings the same two-pass method to chat. Choose Direct for speed, Think for up to 704 tokens, or Deep for up to 2,048.</p>
 <div class="samples" id="mode"><button aria-pressed="false">Direct</button><button aria-pressed="false">704 tokens</button><button aria-pressed="true">2,048 tokens</button></div>
 <div class="pair" aria-live="polite">
 <article><div class="small">Correct answers</div><div class="pairscore"><strong id="studyScore"></strong><span>out of 48</span></div><p id="studyNote"></p><p id="studyTime"></p></article>
@@ -91,20 +98,21 @@ article a{margin-top:auto;align-self:flex-start;padding-top:14px;font-weight:550
 </div>
 <p class="note">The token limits apply to the thinking stage. The model reads the extended prompt again to produce the final answer. Times cover prompt processing and decoding across both stages, excluding startup and transport. On the longest setting, 33 of 48 questions exhausted the thinking budget. This is a small English sample.</p>
 </section>
-<section id="install" class="panel setup"><div class="tag">Public preview · Local inference</div><h2>Run Shashi One</h2>
-<p class="measure">Choose your hardware, then copy one command to install and start local chat. Allow 5 GB of free space during setup. After the first download, you can disconnect from the internet.</p>
-<div class="samples" id="platform"><button aria-pressed="true">Apple Silicon</button><button aria-pressed="false">Linux CPU</button><button aria-pressed="false">Radeon · ROCm</button><button aria-pressed="false">Windows · CUDA</button></div>
-<p class="note" id="requirements"></p>
-<p class="note" id="where"></p>
-<div class="terminal"><div class="line"><span class="small" id="terminal">Terminal</span><button id="copy">Copy command</button></div><pre id="commands"></pre></div>
-<p class="note">When the terminal says it’s ready, open <a href="http://127.0.0.1:8787/">local chat</a>. Keep the terminal open. Press Ctrl+C to stop. You can use the same command to restart an existing installation.</p>
-<div class="resources"><a id="inspect" href="#">Review installer</a><a href="https://github.com/EntasisLabs/shashi-one/releases/tag/v0.1.0-preview.1">Manual downloads</a><a href="https://github.com/EntasisLabs/shashi-one/blob/v0.1.0-preview.1/native/README.md">Runtime guide</a></div>
+<section id="install" class="panel setup"><div class="tag">Work Preview 2 · Desktop</div>
+<h2>Get Shashi One Work</h2>
+<p class="measure">Ask a question about a folder and check the passage behind the answer. Choose one ZIP for your hardware. Each build uses the same 2.98 GB V11 model.</p>
+<div class="samples" id="platform" role="group" aria-label="Choose a platform"><button aria-pressed="true">Apple Silicon</button><button aria-pressed="false">Linux CPU</button><button aria-pressed="false">Linux ROCm</button><button aria-pressed="false">Windows CUDA</button><button aria-pressed="false">Windows Vulkan</button></div>
+<div id="package-info" aria-live="polite"><p class="note" id="requirements"></p><p class="note" id="where"></p></div>
+<div class="buttons"><a class="action" id="download" href="https://github.com/EntasisLabs/shashi-one/releases/tag/v0.2.0-work-preview.2">View downloads ↓</a><a class="action light" href="https://github.com/EntasisLabs/shashi-one/blob/v0.2.0-work-preview.2/README.md#try-work">Try the examples</a></div>
+<details><summary>Check the ZIP’s SHA-256</summary><div id="fingerprint"></div></details>
+<p class="note">Extract the entire folder. Allow 6 GB free for setup, or copy your existing shashi-one-v11.shashi into the folder first. Keep the files together for offline use. Follow your device’s software policy.</p>
+<div class="resources"><a href="https://github.com/EntasisLabs/shashi-one/releases/tag/v0.2.0-work-preview.2">All five downloads</a><a href="https://github.com/EntasisLabs/shashi-one/blob/v0.2.0-work-preview.2/README.md#hardware">Hardware and setup</a><a href="https://github.com/EntasisLabs/shashi-one/releases/download/v0.2.0-work-preview.2/SHA256SUMS">Checksums</a><a href="https://github.com/EntasisLabs/shashi-one/blob/v0.1.0-preview.1/README.md#quick-start">Original terminal installers</a></div>
 </section>
-<section class="panel split" id="local"><div><div class="tag">Local chat</div><h2>Take a moment<br>or go direct.</h2><p>Chat starts in Think mode. Shashi works through the question privately and shows only its final answer. Switch to Direct for quick replies. The full conversation counts toward the context limit.</p>
-<p class="note">On Mac, 128K is an experimental ceiling. Long prompts can take tens of minutes. Use Direct near the limit.</p></div>
+<section class="panel split" id="local"><div><div class="tag">Local chat</div><h2>Take a moment<br>or go direct.</h2><p>Work opens first. Choose New chat, then use Direct for quick replies or Think for a longer answer. The full conversation counts toward the context limit.</p>
+<p class="note">Long contexts are experimental and can take minutes to hours. Use Direct near the limit.</p></div>
 <div class="box"><div class="small" style="margin-top:0">Connect a local app</div>
-<p>Choose an OpenAI-style connection. Use these settings for a local text client.</p>
+<p>Run the included executable with <code>serve</code> first. Choose an OpenAI-style connection. Use these settings for a local text client.</p>
 <dl><dt>Base URL</dt><dd>http://127.0.0.1:8787/v1</dd><dt>Model</dt><dd>shashi-one-v11</dd><dt>Settings</dt><dd>Temperature 0 · Streaming off</dd></dl>
 <p class="note">The API uses Direct by default. Send <code>"thinking_tokens": "auto"</code> for Think mode. No API key is required. Keep the server on this computer. Tool calls and images are unsupported.</p></div></section>
-</main><footer><span>Shashi One 9B · V11 · Public preview</span><span><a href="MODEL-NOTICE">Qwen3.5-9B derivative</a> · <a href="MODEL-LICENSE">Apache 2.0 model</a> · <a href="LICENSE">MIT runtime</a></span></footer>
+</main><footer><span>Shashi One 9B · V11 · Work Preview 2</span><span><a href="MODEL-NOTICE">Qwen3.5-9B derivative</a> · <a href="MODEL-LICENSE">Apache 2.0 model</a> · <a href="LICENSE">MIT runtime</a></span></footer>
 <script src="release.js"></script></body></html>

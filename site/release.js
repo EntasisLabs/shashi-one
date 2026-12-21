@@ -23,30 +23,68 @@ function choices(id,select){
   show(0);
 }
 choices("tasks",i=>["prompt","reply","grade"].forEach((id,j)=>el(id).textContent=examples[i][j]));
-const requirements=[
- "Apple Silicon · Tested on the 16 GB M4. The Mac build is locally signed without a secure timestamp or Apple notarization. It allows 131,072 input and 8,192 output tokens. Long prompts can take tens of minutes.",
- "Linux x86-64 · Tested on a Ryzen 5 7640HS. Requires Zen 4 with AVX-512 BF16, VNNI, BW and DQ, glibc 2.34+, libstdc++ and libgomp. Up to 4,096 input and 1,024 output tokens.",
- "Radeon 760M · Requires the Linux CPU prerequisites, gfx1103 and libamdhip64.so.7 on the dynamic loader path during installation and use. The CPU verifies drafts. Up to 4,096 input and 1,024 output tokens.",
- "Windows x64 · Unsigned executable. Tested on an RTX 2060 with 6 GB VRAM. Requires compute capability 7.5 on device zero, an NVIDIA driver and 4,100 MiB free VRAM. The prompt and response share 1,024 positions."
+const downloads=[
+  {
+    "label": "Apple Silicon",
+    "hardware": "M4 · 16 GB",
+    "limit": "131,072",
+    "requirements": "Apple Silicon. Developer ID signed locally without a secure timestamp or Apple notarization. The download helper is a shell script.",
+    "how": "Run Get-Model.command, then open Shashi One Work.app. Keep the entire folder together.",
+    "url": "https://github.com/EntasisLabs/shashi-one/releases/download/v0.2.0-work-preview.2/shashi-work-macos-arm64-metal.zip",
+    "size": "21.6 MB",
+    "digest": "ba800eeaf1e0adf287b81c978cfd8aa9280c84965c855437afd21fe139352f7a"
+  },
+  {
+    "label": "Linux CPU",
+    "hardware": "Ryzen 5 7640HS",
+    "limit": "131,072",
+    "requirements": "x86-64 with Zen 4 AVX-512 BF16, VNNI, BW and DQ. Requires glibc 2.39+, GTK 3, libstdc++, libgomp and OpenSSL 3.",
+    "how": "Run bash Get-Model.sh, then ./shashi in the extracted folder.",
+    "url": "https://github.com/EntasisLabs/shashi-one/releases/download/v0.2.0-work-preview.2/shashi-work-linux-x64-cpu.zip",
+    "size": "25.5 MB",
+    "digest": "fd123f5bd6b16b17b9f7c1a8f13db79d012cde419f2b66b7f7ce372c15f0350d"
+  },
+  {
+    "label": "Linux ROCm",
+    "hardware": "Radeon 760M + Ryzen 5 7640HS",
+    "limit": "131,072",
+    "requirements": "Same Linux CPU and library requirements, plus Radeon gfx1103 and libamdhip64.so.7 on the loader path. The CPU verifies drafts.",
+    "how": "Run bash Get-Model.sh, then ./shashi. This package selects ROCm automatically.",
+    "url": "https://github.com/EntasisLabs/shashi-one/releases/download/v0.2.0-work-preview.2/shashi-work-linux-x64-rocm.zip",
+    "size": "25.5 MB",
+    "digest": "6975318c5fb72bbdced71b0ffe61296c67af860922ced168fe71ad4ea7c86faa"
+  },
+  {
+    "label": "Windows CUDA",
+    "hardware": "RTX 2060 · 6 GB",
+    "limit": "32,768 shared¹",
+    "requirements": "Unsigned. Windows 11 x64 with an NVIDIA driver and compute capability 7.5 on device zero. Close other GPU apps to free memory.",
+    "how": "Run Get-Model.cmd, then open shashi.exe.",
+    "url": "https://github.com/EntasisLabs/shashi-one/releases/download/v0.2.0-work-preview.2/shashi-work-windows-x64-cuda.zip",
+    "size": "23.3 MB",
+    "digest": "f14b6032e0a4cb4afbc24b05309f34fd1e2555e0ddb984ede3e8364a24a425ab"
+  },
+  {
+    "label": "Windows Vulkan",
+    "hardware": "RTX 2060 · 6 GB",
+    "limit": "16,384",
+    "requirements": "Unsigned. Windows 11 x64 with a hardware Vulkan driver. Intel Arc and AMD graphics remain untested.",
+    "how": "Run Get-Model.cmd, then open shashi.exe.",
+    "url": "https://github.com/EntasisLabs/shashi-one/releases/download/v0.2.0-work-preview.2/shashi-work-windows-x64-vulkan.zip",
+    "size": "23.3 MB",
+    "digest": "5dfc313d9d7e7163435cfd3bdd391b15ccb80b9291645f9e8c4735958989cf9b"
+  }
 ];
-const base="https://github.com/EntasisLabs/shashi-one/releases/download/v0.1.0-preview.1";
-choices("platform",i=>{
- const win=i===3;
- el('where').textContent=win?'Use Windows PowerShell. To start offline later, run & "$env:LOCALAPPDATA\\ShashiOne\\v11-preview1\\shashi.exe" serve.':'Use Terminal. To start offline later, run ~/.local/bin/shashi '+(i===2?'--backend rocm ':'')+'serve.';
- el('terminal').textContent=win?'PowerShell':'Terminal';
- el('requirements').textContent=requirements[i];
- el('commands').textContent=win?
-   "& ([scriptblock]::Create((New-Object Net.WebClient).DownloadString('"+base+"/install.ps1'))) -Start":
-   'curl -fsSL '+base+'/install.sh | bash -s -- --start'+(i===2?' rocm':'');
- el('inspect').href="https://github.com/EntasisLabs/shashi-one/blob/v0.1.0-preview.1/release/"+(win?'install.ps1':'install.sh');
- el('copy').textContent='Copy command';
+choices('platform',i=>{
+ const chosen=downloads[i];
+ el('requirements').textContent=chosen.requirements+' Tested on '+chosen.hardware+'.';
+ el('where').textContent=chosen.how;
+ el('download').href=chosen.url;
+ el('download').textContent='Download '+chosen.label+' · '+chosen.size+' ↓';
+ el('fingerprint').textContent=chosen.digest;
 });
-if(/Win/.test(navigator.platform))el('platform').children[3].click();
+if(/Win/.test(navigator.platform))el('platform').children[4].click();
 else if(/Linux/.test(navigator.platform)&&!/Android/.test(navigator.userAgent))el('platform').children[1].click();
-el('copy').onclick=async()=>{
- try{await navigator.clipboard.writeText(el('commands').textContent);el('copy').textContent='Copied'}
- catch{const range=document.createRange();range.selectNodeContents(el('commands'));getSelection().removeAllRanges();getSelection().addRange(range);el('copy').textContent='Selected for copying'}
-};
 const modes=[
   [13,0.92,'Direct answers were quickest. The model recalled facts well and struggled with multi-step instructions.',[10,1,2,0]],
   [21,22.14,'The model recovered 9 misses and lost one previous pass. Most gains came from following instructions.',[11,0,2,8]],
