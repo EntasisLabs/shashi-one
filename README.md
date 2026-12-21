@@ -5,6 +5,7 @@
 </p>
 <p align="center">
   <a href="#quick-start">Install</a> ·
+  <a href="#windows-desktop">Windows desktop</a> ·
   <a href="#hardware">Hardware</a> ·
   <a href="#chat-and-terminal">Chat</a> ·
   <a href="#local-api">API</a> ·
@@ -13,9 +14,15 @@
 
 **Shashi One V11** runs Qwen3.5-9B locally with one executable and a compressed, text-only model. Chat in your browser, ask questions in the terminal or connect a local app. It works offline without Python or a cloud account.
 
+## Windows desktop
+
+**[Shashi One Work · Windows x64 preview](https://github.com/EntasisLabs/shashi-one/releases/tag/v0.1.0-work-preview.1)** adds native streaming chat and read-only folder search with numbered sources. It uses the same 2.98 GB V11 model as the terminal release. The Windows executables and setup helper are unsigned. Tested on Windows 11 with an RTX 2060 using Vulkan. Intel Arc and AMD graphics are untested.
+
+[Download the ZIP](https://github.com/EntasisLabs/shashi-one/releases/download/v0.1.0-work-preview.1/shashi-work-windows-x64-vulkan.zip) · [Setup, checksums and example queries](release/windows-work.md)
+
 ## Quick start
 
-[Check your hardware](#hardware) and allow **5 GB of free space**. The commands below work once the [preview release](https://github.com/EntasisLabs/shashi-one/releases) is published. Each installer downloads the runtime and model, verifies their checksums and starts local chat.
+[Check your hardware](#hardware) and allow **5 GB of free space**. The commands below install the [terminal and browser preview](https://github.com/EntasisLabs/shashi-one/releases/tag/v0.1.0-preview.1). Each installer downloads the runtime and model, verifies their checksums and starts local chat.
 
 ### Apple Silicon or Linux CPU
 
@@ -69,6 +76,7 @@ On Mac or Linux, run `shashi serve` if `~/.local/bin` is on your PATH. Otherwise
 | **Metal** | Apple M4 · 16 GB | 131,072 input + 8,192 output |
 | **Linux CPU** | Ryzen 5 7640HS | 4,096 input + 1,024 output |
 | **Linux ROCm** | Radeon 760M + Ryzen 5 7640HS | 4,096 input + 1,024 output |
+| **Windows Vulkan** · [Work preview](release/windows-work.md) | RTX 2060 · 6 GB | 16,384 input + 8,192 output · experimental |
 | **Windows CUDA** | RTX 2060 · 6 GB | 1,024 shared positions |
 
 Only these systems were tested. Both Linux builds require a compatible Zen 4 CPU with AVX-512 and OpenMP. CUDA requires compute capability 7.5 on device zero and at least 4,100 MiB of free VRAM. [Full hardware requirements](native/README.md#tested-hardware)
@@ -106,10 +114,12 @@ Include the full conversation with each request. The server has no authenticatio
 
 ## Manual installation and verification
 
+These steps cover the [original terminal and browser release](https://github.com/EntasisLabs/shashi-one/releases/tag/v0.1.0-preview.1). The [Windows desktop preview](release/windows-work.md) has its own checksum and setup helper.
+
 <details>
 <summary><strong>Install from downloaded files</strong></summary>
 
-Download your platform ZIP and both numbered model parts from [Releases](https://github.com/EntasisLabs/shashi-one/releases) into an empty folder. From a trusted checkout of the matching version, run the command for your platform. The installers preserve existing installations.
+Download your platform ZIP and both numbered model parts from [Public Preview 1](https://github.com/EntasisLabs/shashi-one/releases/tag/v0.1.0-preview.1) into an empty folder. From a trusted checkout of the matching version, run the command for your platform. The installers preserve existing installations.
 
 | Platform | Command |
 | --- | --- |

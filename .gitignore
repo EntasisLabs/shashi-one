@@ -15,6 +15,7 @@
 !/release/SHA256SUMS.cms
 !/release/developer-id.pem
 !/release/notes.md
+!/release/windows-work.md
 !/release/verify.sh
 !/release/draft.sh
 !/release/install.sh
